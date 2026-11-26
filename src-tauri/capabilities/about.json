@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "about",
+  "description": "Hakkında penceresi: sürüm bilgisini okuma, e-posta ve web bağlantılarını açma",
+  "windows": [
+    "about"
+  ],
+  "permissions": [
+    "core:default",
+    "opener:default"
+  ]
+}

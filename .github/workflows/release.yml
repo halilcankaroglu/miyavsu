@@ -1,0 +1,58 @@
+# Sürüm etiketi (ör. v0.1.0) gönderildiğinde Windows kurulum dosyalarını derler
+# ve taslak bir GitHub sürümüne ekler. Taslağı Releases sayfasından yayınlarsın.
+# Actions sekmesinden elle de çalıştırılabilir; o zaman dosyalar yalnızca
+# çalıştırmanın "Artifacts" bölümüne eklenir.
+name: Sürüm derle
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Kurulum dosyalarını (NSIS .exe ve .msi) üretir.
+      - name: Derle ve paketle
+        run: npx --yes @tauri-apps/cli@2 build
+
+      # Kurulumsuz çalışan tek dosyalık sürüm.
+      - name: Taşınabilir exe'yi hazırla
+        shell: pwsh
+        run: Copy-Item src-tauri/target/release/miyavsu.exe Miyavsu-portable.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: miyavsu-windows
+          if-no-files-found: error
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msi/*.msi
+            Miyavsu-portable.exe
+
+      - name: Taslak sürüme ekle
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          fail_on_unmatched_files: true
+          files: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msi/*.msi
+            Miyavsu-portable.exe

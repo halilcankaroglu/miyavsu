@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Miyavsu</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-tauri-drag-region>
+<svg id="cat" class="skin-scottish" viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg" aria-label="Miyavsu">
+  <defs>
+    <!-- Gövde masanın arkasında kalsın diye masa hizasında kesilir. -->
+    <clipPath id="above-desk"><rect x="0" y="0" width="320" height="169" /></clipPath>
+  </defs>
+
+  <!-- Kedi, klavyenin arkasında otursun diye sola kaydırılmıştır (cat.js: CAT_DX). -->
+  <g transform="translate(-26 0)">
+    <!-- Kuyruk -->
+    <g class="tail">
+      <path class="tail-outline" d="M226 160 C 280 162, 296 116, 272 100" />
+      <path class="tail-fur" d="M226 160 C 280 162, 296 116, 272 100" />
+      <path class="tail-rings only-striped" d="M226 160 C 280 162, 296 116, 272 100" />
+    </g>
+    <!-- Gövde -->
+    <g clip-path="url(#above-desk)">
+      <g class="breathe">
+        <ellipse class="fur" cx="160" cy="158" rx="72" ry="50" />
+        <ellipse class="belly" cx="160" cy="164" rx="40" ry="34" />
+      </g>
+    </g>
+  </g>
+
+  <!-- Masa -->
+  <rect class="desk-edge" x="8" y="172" width="304" height="62" rx="14" />
+  <rect class="desk" x="8" y="166" width="304" height="58" rx="14" />
+
+  <!-- Klavye (tuşlar cat.js içinde üretilir) -->
+  <g id="keyboard">
+    <rect class="kb-body" x="34" y="175" width="150" height="40" rx="7" />
+    <g id="keys"></g>
+  </g>
+
+  <!-- Mouse altlığı ve mouse -->
+  <rect class="pad" x="204" y="173" width="92" height="44" rx="9" />
+  <g id="mouse">
+    <ellipse class="mouse-shadow" cx="0" cy="4" rx="13" ry="17" />
+    <ellipse class="mouse-body" cx="0" cy="0" rx="13" ry="17" />
+    <path class="mouse-line" d="M0 -17 v13 M-12.4 -5 h24.8" />
+    <path id="mouse-btn" class="mouse-btn" d="M-12.4 -5 A13 17 0 0 1 0 -17 V-5 Z" />
+  </g>
+
+  <!-- Kedinin "cebinden" çıkardığı gerçek fare (şaka animasyonu) -->
+  <g id="rat">
+    <path class="rat-tail" d="M0 12 q-9 9 1 15 q9 5 2 13" />
+    <g class="rat-body">
+      <circle class="rat-fur" cx="-8.5" cy="-9" r="5.5" />
+      <circle class="rat-fur" cx="8.5" cy="-9" r="5.5" />
+      <circle class="rat-pink" cx="-8.5" cy="-9" r="3" />
+      <circle class="rat-pink" cx="8.5" cy="-9" r="3" />
+      <ellipse class="rat-fur" cx="0" cy="0" rx="10.5" ry="14.5" />
+      <circle class="rat-eye" cx="-4" cy="-8.5" r="1.5" />
+      <circle class="rat-eye" cx="4" cy="-8.5" r="1.5" />
+      <circle class="rat-pink" cx="0" cy="-14" r="2" />
+    </g>
+    <text id="squeak" x="13" y="-17">cik!</text>
+  </g>
+
+  <!-- Kollar: normalde kafanın altında durur, pati havaya kalkınca
+       cat.js kolu "arms-front" katmanına taşır. -->
+  <g id="arms-back">
+    <g id="arm-left" class="arm">
+      <line class="arm-outline" x1="86" y1="128" x2="98" y2="163" />
+      <line class="arm-line" x1="86" y1="128" x2="98" y2="163" />
+      <g class="paw"><ellipse class="paw-pad" rx="15" ry="12" /><path class="toe" d="M-5 4 v6 M5 4 v6" /></g>
+    </g>
+    <g id="arm-right" class="arm">
+      <line class="arm-outline" x1="182" y1="128" x2="170" y2="163" />
+      <line class="arm-line" x1="182" y1="128" x2="170" y2="163" />
+      <g class="paw"><ellipse class="paw-pad" rx="15" ry="12" /><path class="toe" d="M-5 4 v6 M5 4 v6" /></g>
+    </g>
+  </g>
+
+  <g transform="translate(-26 0)">
+    <g class="breathe">
+    <!-- Kafa: konumu ve eğimi cat.js tarafından ayarlanır -->
+    <g id="head">
+      <!-- Sarı tekir: dik, ucu hafif yuvarlak kulaklar -->
+      <g class="only-tabby">
+        <path class="fur" d="M98 74 Q92 34 104 20 Q128 30 146 48 Z" />
+        <path class="fur" d="M222 74 Q228 34 216 20 Q192 30 174 48 Z" />
+        <path class="ear-in" d="M106 62 Q103 40 109 32 Q122 39 133 50 Z" />
+        <path class="ear-in" d="M214 62 Q217 40 211 32 Q198 39 187 50 Z" />
+      </g>
+      <!-- Gri british: küçük, yuvarlak, ayrık kulaklar -->
+      <g class="only-british">
+        <path class="fur" d="M92 84 Q82 46 97 34 Q116 36 142 56 Z" />
+        <path class="fur" d="M228 84 Q238 46 223 34 Q204 36 178 56 Z" />
+        <path class="ear-in" d="M101 70 Q96 51 103 45 Q114 47 127 57 Z" />
+        <path class="ear-in" d="M219 70 Q224 51 217 45 Q206 47 193 57 Z" />
+      </g>
+      <!-- Kafa (british'te daha geniş ve tombul) -->
+      <ellipse class="fur not-british" cx="160" cy="92" rx="72" ry="56" />
+      <ellipse class="fur only-british" cx="160" cy="93" rx="78" ry="57" />
+      <!-- Beyaz scottish: öne katlanmış kulaklar (kafanın üstünde) -->
+      <g class="only-scottish">
+        <path class="fur" d="M99 70 Q90 38 121 38 Q143 40 143 51 Q124 53 111 72 Z" />
+        <path class="fur" d="M221 70 Q230 38 199 38 Q177 40 177 51 Q196 53 209 72 Z" />
+        <path class="fold" d="M105 62 Q116 49 137 48 M215 62 Q204 49 183 48" />
+      </g>
+      <!-- Tekir çizgileri: alın ve yanaklar -->
+      <path class="stripe only-striped" d="M160 43 v14 M146 46 l3 11 M174 46 l-3 11" />
+      <path class="stripe thin only-striped" d="M93 88 l12 3 M91 98 l11 1 M227 88 l-12 3 M229 98 l-11 1" />
+
+      <!-- Gözler: iri, parlak -->
+      <g id="eyes-open">
+        <g transform="translate(126 100)">
+          <ellipse class="iris" rx="11" ry="12.5" />
+          <g class="pupil-g">
+            <ellipse class="pupil" rx="6.5" ry="8" />
+            <circle class="glint" cx="-3.6" cy="-4.6" r="3.4" />
+            <circle class="glint small" cx="3.6" cy="4.2" r="1.6" />
+          </g>
+        </g>
+        <g transform="translate(194 100)">
+          <ellipse class="iris" rx="11" ry="12.5" />
+          <g class="pupil-g">
+            <ellipse class="pupil" rx="6.5" ry="8" />
+            <circle class="glint" cx="-3.6" cy="-4.6" r="3.4" />
+            <circle class="glint small" cx="3.6" cy="4.2" r="1.6" />
+          </g>
+        </g>
+      </g>
+      <path id="eyes-closed" class="line" d="M115 101 q11 8 22 0 M183 101 q11 8 22 0" />
+
+      <!-- Yanaklar, bıyıklar, burun, ağız, dil -->
+      <ellipse class="blush" cx="107" cy="115" rx="10" ry="5.5" />
+      <ellipse class="blush" cx="213" cy="115" rx="10" ry="5.5" />
+      <path class="whisker" d="M95 109 l-17 -3 M96 117 l-16 3 M225 109 l17 -3 M224 117 l16 3" />
+      <ellipse id="tongue" cx="160" cy="120.5" rx="4" ry="5" />
+      <path class="nose" d="M157.2 109 h5.6 l-2.8 3.2 Z" />
+      <path class="line mouth" d="M160 113 q-1 6 -7 5 M160 113 q1 6 7 5" />
+    </g>
+    </g>
+  </g>
+
+  <g id="arms-front"></g>
+</svg>
+<script src="cat.js"></script>
+</body>
+</html>

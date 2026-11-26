@@ -1,0 +1,125 @@
+:root {
+  --ink: #4a2f1d;
+  --desk: #c79061;
+  --desk-edge: #9c6a42;
+}
+
+/* ---- Kedi seçenekleri ---- */
+.skin-tabby {
+  --fur: #f8ad66; --fur-dark: #dd8840; --outline: #e39650; --belly: #fee8cc;
+  --pink: #f79ab8; --iris: #8fbf3a;
+}
+.skin-scottish {
+  --fur: #fbfaf6; --fur-dark: #cfc7bb; --outline: #c9c1b5; --belly: #ffffff;
+  --pink: #f9adc2; --iris: #4fa8ea;
+}
+.skin-british {
+  --fur: #939eae; --fur-dark: #6f7a8a; --outline: #7d8898; --belly: #b9c1cd;
+  --pink: #d3a3b0; --iris: #f0a92b;
+}
+.only-tabby, .only-scottish, .only-british, .only-striped { display: none; }
+.skin-tabby .only-tabby, .skin-scottish .only-scottish, .skin-british .only-british,
+.skin-tabby .only-striped, .skin-british .only-striped { display: inline; }
+.skin-british .not-british { display: none; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+#cat {
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* Sürükleme bölgesi body'dir; SVG tıklamayı ona bıraksın. */
+  pointer-events: none;
+}
+
+.fur { fill: var(--fur); stroke: var(--outline); stroke-width: 1.5; stroke-linejoin: round; }
+.fold { stroke: var(--fur-dark); stroke-width: 2; stroke-linecap: round; fill: none; }
+.belly { fill: var(--belly); }
+.ear-in { fill: var(--pink); }
+.stripe { stroke: var(--fur-dark); stroke-width: 5; stroke-linecap: round; fill: none; }
+.stripe.thin { stroke-width: 3.5; }
+
+.tail { transform-origin: 226px 160px; animation: tail 3.2s ease-in-out infinite; }
+.tail-fur { stroke: var(--fur); stroke-width: 18; stroke-linecap: round; fill: none; }
+.tail-outline { stroke: var(--outline); stroke-width: 21; stroke-linecap: round; fill: none; }
+.tail-rings { stroke: var(--fur-dark); stroke-width: 18; fill: none;
+              stroke-dasharray: 5 15; stroke-dashoffset: -34; }
+
+.iris { fill: var(--iris); stroke: #2b1a10; stroke-width: 2.2; }
+.pupil { fill: #2b1a10; }
+.glint { fill: #fff; }
+.glint.small { opacity: .85; }
+.blush { fill: var(--pink); opacity: .5; }
+.nose { fill: var(--pink); stroke: var(--pink); stroke-width: 2; stroke-linejoin: round; }
+.line { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; fill: none; }
+.mouth { stroke-width: 2; }
+.whisker { stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; opacity: .4; }
+#tongue { fill: #ff7a9c; display: none; }
+.grooming #tongue { display: inline; }
+
+#eyes-closed { display: none; }
+.eyes-shut #eyes-open { display: none; }
+.eyes-shut #eyes-closed { display: inline; }
+
+.desk { fill: var(--desk); }
+.desk-edge { fill: var(--desk-edge); }
+
+.kb-body { fill: #353945; }
+.key { fill: #5b6170; transition: fill .12s; }
+.key.hit { fill: #ffd166; transition: none; }
+
+.pad { fill: #2f6f73; opacity: .85; }
+.mouse-body { fill: #f4f4f6; }
+.mouse-shadow { fill: #000; opacity: .18; }
+.mouse-line { stroke: #b9bcc6; stroke-width: 1.5; fill: none; }
+.mouse-btn { fill: #ffd166; opacity: 0; }
+.clicking .mouse-btn { opacity: 1; }
+.rat-mode .mouse-btn { opacity: 0; }
+
+/* ---- Gerçek fare (şaka) ---- */
+#rat { display: none; }
+.rat-mode #rat { display: inline; }
+.rat-fur { fill: #c9bcae; stroke: #7d6e62; stroke-width: 1.2; }
+.rat-pink { fill: #f4a7b9; }
+.rat-eye { fill: #2b1a10; }
+.rat-tail { stroke: #f4a7b9; stroke-width: 2.4; stroke-linecap: round; fill: none;
+            transform-origin: 0 12px; animation: rat-tail .5s ease-in-out infinite; }
+.rat-body { transform-origin: 0 14px; transition: transform .06s; }
+.rat-mode.clicking .rat-body { transform: scale(1.08, .86); }
+#squeak { font: 700 11px system-ui, sans-serif; fill: var(--ink); display: none; }
+.rat-mode.clicking #squeak { display: inline; }
+
+.arm-line { stroke: var(--fur); stroke-width: 24; stroke-linecap: round; }
+.arm-outline { stroke: var(--outline); stroke-width: 27; stroke-linecap: round; }
+.paw-pad { fill: var(--belly); stroke: var(--outline); stroke-width: 2.5; }
+.toe { stroke: var(--fur-dark); stroke-width: 2; stroke-linecap: round; }
+
+.breathe { animation: breathe 3.6s ease-in-out infinite; transform-origin: 160px 200px; }
+/* Av sırasında kuyruk hızlı hızlı sallanır. */
+.hunting .tail { animation-duration: .45s; }
+
+@keyframes breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.025); }
+}
+@keyframes rat-tail {
+  0%, 100% { transform: rotate(-12deg); }
+  50% { transform: rotate(12deg); }
+}
+@keyframes tail {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(9deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breathe, .tail, .rat-tail { animation: none; }
+}
