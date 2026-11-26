@@ -75,4 +75,4 @@ Halil Çankaroğlu · [halilcnk@gmail.com](mailto:halilcnk@gmail.com)
 
 ## Lisans
 
-[MIT](LICENSE)
+[PolyForm Noncommercial 1.0.0](LICENSE): kişisel ve ticari olmayan kullanım serbesttir. Ticari kullanım için geliştiriciyle iletişime geçin.

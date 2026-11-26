@@ -3,9 +3,8 @@ name = "miyavsu"
 version = "0.1.0"
 description = "Klavye ve mouse kullanımını taklit eden masaüstü kedisi"
 authors = ["Halil Çankaroğlu <halilcnk@gmail.com>"]
-license = "MIT"
+license = "PolyForm-Noncommercial-1.0.0"
 repository = "https://github.com/halilcankaroglu/miyavsu"
-homepage = "https://github.com/halilcankaroglu/miyavsu"
 edition = "2021"
 
 [build-dependencies]
