@@ -28,7 +28,8 @@ jobs:
         with:
           node-version: 22
 
-      # Kurulum dosyalarını (NSIS .exe ve .msi) üretir.
+      # Kurulum dosyasını (NSIS .exe) üretir. Hangi paketlerin üretileceği
+      # tauri.conf.json içindeki bundle.targets listesinden gelir.
       - name: Derle ve paketle
         run: npx --yes @tauri-apps/cli@2 build
 
@@ -43,7 +44,6 @@ jobs:
           if-no-files-found: error
           path: |
             src-tauri/target/release/bundle/nsis/*.exe
-            src-tauri/target/release/bundle/msi/*.msi
             Miyavsu-portable.exe
 
       - name: Taslak sürüme ekle
@@ -54,5 +54,4 @@ jobs:
           fail_on_unmatched_files: true
           files: |
             src-tauri/target/release/bundle/nsis/*.exe
-            src-tauri/target/release/bundle/msi/*.msi
             Miyavsu-portable.exe
