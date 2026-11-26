@@ -4,17 +4,28 @@
 //! gönderilmez. Arayüze giden tek bilgi "sol el / sağ el tuşa bastı",
 //! "mouse şurada" ve "mouse tuşu basılı" bilgisidir.
 
-use std::{collections::HashSet, thread, time::Duration};
+use std::{
+    collections::HashSet,
+    sync::atomic::Ordering,
+    thread,
+    time::{Duration, Instant},
+};
 
 use device_query::{DeviceQuery, DeviceState, Keycode};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
+
+use crate::{refresh_visibility, AppState};
 
 /// Arayüzün dinlediği olayın adı.
 pub const EVENT: &str = "cat-input";
 
 /// Saniyede ~60 kez durum sorgulanır.
 const POLL: Duration = Duration::from_millis(16);
+/// Tam ekran denetimi ve menüdeki sayaç satırının yenilenme aralığı.
+const SLOW_TICK: Duration = Duration::from_secs(2);
+/// Sayaçların diske yazılma aralığı.
+const STATS_SAVE: Duration = Duration::from_secs(30);
 
 #[derive(Clone, Copy, PartialEq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -79,7 +90,16 @@ fn run(app: AppHandle) {
         cy: None,
     };
     let mut prev_keys: HashSet<Keycode> = HashSet::new();
-    let mut prev_coords = device.get_mouse().coords;
+    let first_mouse = device.get_mouse();
+    let mut prev_coords = first_mouse.coords;
+    let mut prev_buttons = first_mouse.button_pressed;
+
+    let shared = app.state::<AppState>();
+    let lang = shared.lang;
+    let mut last_slow_tick = Instant::now();
+    let mut last_stats_save = Instant::now();
+    let mut stats_dirty = false;
+    let mut stats_text = String::new();
 
     loop {
         thread::sleep(POLL);
@@ -87,6 +107,7 @@ fn run(app: AppHandle) {
 
         // --- Klavye ---
         let keys: HashSet<Keycode> = device.get_keys().into_iter().collect();
+        let new_keys = keys.difference(&prev_keys).count() as u64;
         for key in keys.difference(&prev_keys) {
             next.device = Device::Keyboard;
             if is_left_hand(key) {
@@ -103,7 +124,26 @@ fn run(app: AppHandle) {
         let mouse = device.get_mouse();
         next.mouse_down = mouse.button_pressed.iter().any(|pressed| *pressed);
         let moved = mouse.coords != prev_coords;
+        let travelled = f64::from(mouse.coords.0 - prev_coords.0)
+            .hypot(f64::from(mouse.coords.1 - prev_coords.1));
         prev_coords = mouse.coords;
+        // Yeni basılan her mouse tuşu bir tık sayılır.
+        let new_clicks = mouse
+            .button_pressed
+            .iter()
+            .enumerate()
+            .filter(|(i, pressed)| **pressed && !prev_buttons.get(*i).copied().unwrap_or(false))
+            .count() as u64;
+        prev_buttons = mouse.button_pressed;
+
+        // --- Sayaç ---
+        if new_keys > 0 || new_clicks > 0 || moved {
+            let mut stats = shared.stats.lock().unwrap();
+            stats.keys += new_keys;
+            stats.clicks += new_clicks;
+            stats.pixels += travelled;
+            stats_dirty = true;
+        }
 
         if moved || (next.mouse_down && !state.mouse_down) {
             next.device = Device::Mouse;
@@ -122,7 +162,62 @@ fn run(app: AppHandle) {
             // Pencere henüz hazır değilse ya da kapanıyorsa hata yok sayılır.
             let _ = app.emit(EVENT, &state);
         }
+
+        // --- Seyrek işler: tam ekran denetimi, sayaç satırı, kayıt ---
+        if last_slow_tick.elapsed() >= SLOW_TICK {
+            last_slow_tick = Instant::now();
+
+            let fullscreen = other_app_fullscreen();
+            if shared.fullscreen.swap(fullscreen, Ordering::Relaxed) != fullscreen {
+                refresh_visibility(&app);
+            }
+
+            let mut stats = shared.stats.lock().unwrap();
+            stats.roll_over();
+            let text = stats.summary(lang);
+            if text != stats_text {
+                if let Some(items) = shared.tray.lock().unwrap().as_ref() {
+                    let _ = items.stats.set_text(&text);
+                }
+                stats_text = text;
+            }
+            if stats_dirty && last_stats_save.elapsed() >= STATS_SAVE {
+                stats.save(&app);
+                stats_dirty = false;
+                last_stats_save = Instant::now();
+            }
+        }
     }
+}
+
+/// Başka bir uygulama tam ekranda mı (oyun, video, sunum)?
+///
+/// Windows'un bildirim sistemi için tuttuğu durumu sorar: tam ekran uygulama,
+/// tam ekran Direct3D oyunu ya da sunum modu varsa `true`.
+#[cfg(target_os = "windows")]
+fn other_app_fullscreen() -> bool {
+    #[link(name = "shell32")]
+    extern "system" {
+        fn SHQueryUserNotificationState(state: *mut i32) -> i32;
+    }
+    const QUNS_BUSY: i32 = 2;
+    const QUNS_RUNNING_D3D_FULL_SCREEN: i32 = 3;
+    const QUNS_PRESENTATION_MODE: i32 = 4;
+
+    let mut state: i32 = 0;
+    // SAFETY: işlev yalnızca verilen geçerli işaretçiye bir tam sayı yazar.
+    let result = unsafe { SHQueryUserNotificationState(&mut state) };
+    result >= 0
+        && matches!(
+            state,
+            QUNS_BUSY | QUNS_RUNNING_D3D_FULL_SCREEN | QUNS_PRESENTATION_MODE
+        )
+}
+
+/// macOS ve Linux'ta tam ekran algılama henüz yok; kedi hep görünür kalır.
+#[cfg(not(target_os = "windows"))]
+fn other_app_fullscreen() -> bool {
+    false
 }
 
 struct CursorInfo {

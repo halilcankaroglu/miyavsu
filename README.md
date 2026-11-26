@@ -22,20 +22,32 @@ macOS ve Linux sürümleri yolda.
 Kedi tıklamaları alttaki uygulamaya geçirir, yani işine engel olmaz. Bütün ayarlar sistem tepsisindeki kedi simgesinin menüsünde:
 
 - **Kedi:** Behlül (Beyaz Scottish), Odin (Sarı Tekir) ya da Ares (Gri British)
-- **Kediyi taşı:** işaretliyken kediyi sürükleyerek istediğin yere koy
-- **Windows başlangıcında aç:** varsayılan olarak açık
-- **Hakkında** ve **Çıkış**
+- **Boyut:** küçük, orta, büyük
+- **Masa:** ahşap, açık, oyuncu (renkli klavye), pastel
+- **Aksesuar:** papyon, gözlük, kulaklık; ayrıca mevsimlik sürprizler (yılbaşında bere, yazın güneş gözlüğü)
+- **Kediyi taşı:** işaretliyken kediyi sürükleyerek istediğin yere koy; konumu hatırlar
+- **Kediyi gizle:** geçici olarak gizler
+- **Ayarlar:** tam ekranda gizle, mola hatırlatması, ses, güncelleme denetimi, Windows başlangıcında aç
+- En üstteki satır günün sayacını gösterir: kaç tuş, kaç tık, mouse ile kaç metre
+
+Menü, sistem dili Türkçe ise Türkçe, değilse İngilizce görünür.
 
 ## Neler yapıyor
 
 - Tuşa basınca ilgili patisiyle klavyeye vurur; mouse kullanınca sağ patisi mouse'a geçer.
-- Boşta kalınca ara sıra patisini yalar, sonra uyuklar.
-- İmleci üstünde hızlıca gezdirirsen patileriyle yakalamaya çalışır.
+- Hızlı yazarsan kulakları geriye yatar, ter döker; uzun süre aralıksız yazarsan yorulur ve esner.
+- İmleci kafasının üstünde yavaşça gezdirirsen mırlar, kalpler çıkar. Hızlıca gezdirirsen patileriyle yakalamaya çalışır.
+- Boşta kalınca patisini yalar, esner, kuyruğuna pati atar; uzun süre boşta kalınca kafasını klavyeye koyup uyur, uyanınca gerinir.
+- Gece 23:00-06:00 arasında uykuludur.
+- 50 dakika aralıksız çalışırsan "Mola zamanı!" diye ekranı tıklatır.
 - Mouse kullanırken ara sıra "cebinden" gerçek bir fare çıkarıp mouse yerine onu kullanır.
+- Başka bir uygulama tam ekrana geçince gizlenir (şimdilik yalnızca Windows'ta).
 
 ## Gizlilik
 
-Miyavsu hangi tuşa bastığını kaydetmez ve hiçbir veriyi internete göndermez. Kediyi hareket ettirmek için yalnızca "klavyenin sol/sağ yarısında bir tuşa basıldı" ve "imleç şurada" bilgisini kullanır.
+Miyavsu hangi tuşa bastığını kaydetmez. Kediyi hareket ettirmek için yalnızca "klavyenin sol/sağ yarısında bir tuşa basıldı" ve "imleç şurada" bilgisini kullanır. Günlük sayaç yalnızca sayı tutar ve bilgisayarında kalır.
+
+İnternete tek bağlantı güncelleme denetimidir: günde bir kez GitHub'a "son sürüm hangisi" diye sorar ve hiçbir kişisel veri göndermez. Ayarlar menüsünden kapatılabilir.
 
 ## Kaynaktan derleme
 
@@ -59,14 +71,15 @@ Platform notları:
 
 ### Yapı
 
-- `src-tauri/src/main.rs`: pencere, tepsi menüsü, ayarlar
-- `src-tauri/src/input.rs`: global klavye/mouse takibi
-- `ui/`: kedinin çizimi (SVG) ve animasyonu. Süreler ve eşikler `ui/cat.js` başındaki sabitlerdedir. `ui/index.html` tarayıcıda doğrudan açılırsa önizleme modunda çalışır (`?skin=tabby`, `?gag`).
+- `src-tauri/src/main.rs`: pencere ve tepsi menüsü
+- `src-tauri/src/input.rs`: global klavye/mouse takibi, tam ekran denetimi
+- `src-tauri/src/settings.rs`, `stats.rs`, `i18n.rs`: ayarlar, günlük sayaç, menü metinleri (Türkçe/İngilizce)
+- `ui/`: kedinin çizimi (SVG) ve animasyonu. Süreler ve eşikler `ui/cat.js` başındaki sabitlerdedir. `ui/index.html` tarayıcıda doğrudan açılırsa önizleme modunda çalışır (`?skin=tabby`, `?desk=gamer`, `?acc=glasses`, `?act=yawn`, `?gag` gibi; tam liste `cat.js` sonunda).
 
 ### Yeni sürüm yayınlama
 
 1. `src-tauri/Cargo.toml` ve `src-tauri/tauri.conf.json` içindeki sürüm numarasını artır.
-2. Etiketi gönder: `git tag v0.1.0 && git push origin v0.1.0`
+2. Etiketi gönder: `git tag v0.2.0 && git push origin v0.2.0`
 3. GitHub Actions derlemeyi bitirince Releases sayfasındaki taslağı yayınla.
 
 ## Geliştirici

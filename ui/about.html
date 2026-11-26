@@ -28,17 +28,23 @@
 <body>
   <img src="icon.png" alt="">
   <h1>Miyavsu</h1>
-  <p class="version">Sürüm <span id="version">–</span></p>
-  <p class="desc">Sen klavye ve mouse kullandıkça seni taklit eden masaüstü kedisi.</p>
+  <p class="version"><span data-en="Version">Sürüm</span> <span id="version">–</span></p>
+  <p class="desc" data-en="The desktop cat that copies you as you type and move the mouse.">Sen klavye ve mouse kullandıkça seni taklit eden masaüstü kedisi.</p>
   <dl>
-    <div><dt>Geliştirici</dt><dd>Halil Çankaroğlu</dd></div>
-    <div><dt>İletişim</dt><dd><a href="mailto:halilcnk@gmail.com">halilcnk@gmail.com</a></dd></div>
-    <div><dt>Kaynak kod</dt><dd><a href="https://github.com/halilcankaroglu/miyavsu">GitHub</a></dd></div>
+    <div><dt data-en="Developer">Geliştirici</dt><dd>Halil Çankaroğlu</dd></div>
+    <div><dt data-en="Contact">İletişim</dt><dd><a href="mailto:halilcnk@gmail.com">halilcnk@gmail.com</a></dd></div>
+    <div><dt data-en="Source code">Kaynak kod</dt><dd><a href="https://github.com/halilcankaroglu/miyavsu">GitHub</a></dd></div>
   </dl>
 <script>
   const tauri = window.__TAURI__;
   if (tauri) {
     tauri.app.getVersion().then((v) => { document.getElementById("version").textContent = v; });
+    // Sistem dili Türkçe değilse metinler İngilizceye çevrilir.
+    tauri.core.invoke("get_settings").then((settings) => {
+      if (settings.lang === "tr") return;
+      document.documentElement.lang = "en";
+      for (const el of document.querySelectorAll("[data-en]")) el.textContent = el.dataset.en;
+    });
     // Bağlantılar pencerenin içinde değil, varsayılan e-posta/tarayıcı uygulamasında açılsın.
     for (const link of document.querySelectorAll("a[href]")) {
       link.addEventListener("click", (e) => {
