@@ -1,8 +1,10 @@
 # Miyavsu
 
-Masaüstünde en üstte duran, sen klavye kullanınca klavyeye, mouse kullanınca mouse'a uzanan kedi.
+Masaüstünde duran, sen klavye kullanınca klavyeye, mouse kullanınca mouse'a uzanan kedi. Yazarken seni taklit eder, boş kalınca kendi kendine oyalanır.
 
-![Behlül, Odin ve Ares](docs/kediler.png)
+![Miyavsu tanıtımı](docs/intro.gif)
+
+Daha net izlemek için: [docs/intro.mp4](docs/intro.mp4)
 
 ## İndir
 
@@ -15,33 +17,62 @@ Son sürümü [Releases](https://github.com/halilcankaroglu/miyavsu/releases/lat
 
 Uygulama henüz imzalı olmadığı için ilk açılışta "Windows kişisel bilgisayarınızı korudu" uyarısı çıkabilir. "Ek bilgi" bağlantısına, ardından "Yine de çalıştır" düğmesine tıkla.
 
+Güncellerken kurulum "Miyavsu'yu kapatın" uyarısı verirse tepsideki kedi simgesinden Çıkış deyip tekrar dene; devam ederse bilgisayarı yeniden başlat.
+
 macOS ve Linux sürümleri yolda.
+
+## Neler yapıyor
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/img/yazma.png" width="200" alt=""><br><b>Seninle yazar</b><br>Bastığın tuşun tarafındaki patisiyle klavyeye vurur</td>
+    <td align="center"><img src="docs/img/mouse.png" width="200" alt=""><br><b>Mouse kullanır</b><br>Sen mouse'a geçince o da geçer, tıklayınca tıklar</td>
+    <td align="center"><img src="docs/img/kovalama.png" width="200" alt=""><br><b>İmleci kovalar</b><br>İmleci üstünde hızlıca gezdirirsen yakalamaya çalışır</td>
+    <td align="center"><img src="docs/img/sevme.png" width="200" alt=""><br><b>Sevilmeye bayılır</b><br>İmleci kafasında yavaşça gezdir, mırlasın</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/yalanma.png" width="200" alt=""><br><b>Oyalanır</b><br>Boş kalınca yalanır, esner, kuyruğuna pati atar</td>
+    <td align="center"><img src="docs/img/mama.png" width="200" alt=""><br><b>Mama yer</b><br>Obur kedi: cebinden kuru mama çıkarıp yer</td>
+    <td align="center"><img src="docs/img/fare.png" width="200" alt=""><br><b>Gerçek fare</b><br>Bazen mouse yerine cebinden çıkardığı fareyi kullanır</td>
+    <td align="center"><img src="docs/img/trip.png" width="200" alt=""><br><b>Trip atar</b><br>Durduk yere kulaklarını yatırıp somurtur</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/mesaj.png" width="200" alt=""><br><b>Mesaj yazar</b><br>Kendi kendine yazıp sana not bırakır</td>
+    <td align="center"><img src="docs/img/miyav.png" width="200" alt=""><br><b>Kendini kaptırır</b><br>Gittikçe hızlanarak kedi dilinde yazar</td>
+    <td align="center"><img src="docs/img/uyku.png" width="200" alt=""><br><b>Uyur</b><br>Uzun süre boş kalınca klavyede uyur, uyanınca gerinir</td>
+    <td align="center"><img src="docs/img/mola.png" width="200" alt=""><br><b>Mola hatırlatır</b><br>50 dakika aralıksız çalışınca ekranı tıklatır</td>
+  </tr>
+</table>
+
+Ayrıca: hızlı yazınca kulaklarını yatırıp ter döker, uzun süre yazınca yorulur; gece 23:00-06:00 arasında uykuludur; başka bir uygulama tam ekrana geçince gizlenir (şimdilik yalnızca Windows'ta).
+
+## Kediler ve görünüm
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/img/tema-gozluk.png" width="200" alt=""><br>Odin, açık masa, gözlük</td>
+    <td align="center"><img src="docs/img/tema-oyuncu.png" width="200" alt=""><br>Ares, oyuncu masası, kulaklık</td>
+    <td align="center"><img src="docs/img/tema-papyon.png" width="200" alt=""><br>Behlül, pastel masa, papyon</td>
+    <td align="center"><img src="docs/img/tema-bere.png" width="200" alt=""><br>Yılbaşı döneminde bere</td>
+  </tr>
+</table>
+
+- **Üç kedi:** Behlül (Beyaz Scottish), Odin (Sarı Tekir), Ares (Gri British)
+- **Dört masa:** ahşap, açık, oyuncu (renkli klavye), pastel
+- **Aksesuarlar:** papyon, gözlük, kulaklık; mevsimlik sürprizler (yılbaşında bere, yazın güneş gözlüğü)
+- **Üç boyut:** küçük, orta, büyük
 
 ## Kullanım
 
 Kedi tıklamaları alttaki uygulamaya geçirir, yani işine engel olmaz. Bütün ayarlar sistem tepsisindeki kedi simgesinin menüsünde:
 
-- **Kedi:** Behlül (Beyaz Scottish), Odin (Sarı Tekir) ya da Ares (Gri British)
-- **Boyut:** küçük, orta, büyük
-- **Masa:** ahşap, açık, oyuncu (renkli klavye), pastel
-- **Aksesuar:** papyon, gözlük, kulaklık; ayrıca mevsimlik sürprizler (yılbaşında bere, yazın güneş gözlüğü)
+- **Kedi, Boyut, Masa, Aksesuar:** görünüm seçenekleri
 - **Kediyi taşı:** işaretliyken kediyi sürükleyerek istediğin yere koy; konumu hatırlar
 - **Kediyi gizle:** geçici olarak gizler
-- **Ayarlar:** tam ekranda gizle, mola hatırlatması, ses, güncelleme denetimi, Windows başlangıcında aç
+- **Ayarlar:** tam ekranda gizle, mola hatırlatması, ses, güncelleme denetimi, Windows başlangıcında aç, dil (sistem dili, Türkçe, English)
 - En üstteki satır günün sayacını gösterir: kaç tuş, kaç tık, mouse ile kaç metre
 
-Menü, sistem dili Türkçe ise Türkçe, değilse İngilizce görünür.
-
-## Neler yapıyor
-
-- Tuşa basınca ilgili patisiyle klavyeye vurur; mouse kullanınca sağ patisi mouse'a geçer.
-- Hızlı yazarsan kulakları geriye yatar, ter döker; uzun süre aralıksız yazarsan yorulur ve esner.
-- İmleci kafasının üstünde yavaşça gezdirirsen mırlar, kalpler çıkar. Hızlıca gezdirirsen patileriyle yakalamaya çalışır.
-- Boşta kalınca patisini yalar, esner, kuyruğuna pati atar; uzun süre boşta kalınca kafasını klavyeye koyup uyur, uyanınca gerinir.
-- Gece 23:00-06:00 arasında uykuludur.
-- 50 dakika aralıksız çalışırsan "Mola zamanı!" diye ekranı tıklatır.
-- Mouse kullanırken ara sıra "cebinden" gerçek bir fare çıkarıp mouse yerine onu kullanır.
-- Başka bir uygulama tam ekrana geçince gizlenir (şimdilik yalnızca Windows'ta).
+Aynı anda tek bir Miyavsu çalışır: açıkken simgesine tekrar tıklarsan ikinci bir kedi açılmaz, açık olan kedi gerinerek selam verir.
 
 ## Gizlilik
 
@@ -74,13 +105,18 @@ Platform notları:
 - `src-tauri/src/main.rs`: pencere ve tepsi menüsü
 - `src-tauri/src/input.rs`: global klavye/mouse takibi, tam ekran denetimi
 - `src-tauri/src/settings.rs`, `stats.rs`, `i18n.rs`: ayarlar, günlük sayaç, menü metinleri (Türkçe/İngilizce)
-- `ui/`: kedinin çizimi (SVG) ve animasyonu. Süreler ve eşikler `ui/cat.js` başındaki sabitlerdedir. `ui/index.html` tarayıcıda doğrudan açılırsa önizleme modunda çalışır (`?skin=tabby`, `?desk=gamer`, `?acc=glasses`, `?act=yawn`, `?gag` gibi; tam liste `cat.js` sonunda).
+- `ui/`: kedinin çizimi (SVG) ve animasyonu. Süreler, olasılıklar ve mesaj metinleri `ui/cat.js` başındaki sabitlerdedir. `ui/index.html` tarayıcıda doğrudan açılırsa önizleme modunda çalışır (`?skin=tabby`, `?desk=gamer`, `?acc=glasses`, `?act=snack`, `?gag` gibi; tam liste `cat.js` sonunda).
+- `tools/intro/`: tanıtım videosunu üreten betikler
+
+### Tanıtım videosunu yeniden üretme
+
+`tools/intro/record.sh` (Linux; `xvfb-run`, `google-chrome`, `ffmpeg` ve `python3` gerekir) gerçek kedi arayüzünü sahte girdilerle oynatıp `docs/intro.mp4` ve `docs/intro.gif` dosyalarını üretir. Sahneler ve başlıklar `tools/intro/director.js` içindedir.
 
 ### Yeni sürüm yayınlama
 
 1. `src-tauri/Cargo.toml` ve `src-tauri/tauri.conf.json` içindeki sürüm numarasını artır.
-2. Etiketi gönder: `git tag v0.2.0 && git push origin v0.2.0`
-3. GitHub Actions derlemeyi bitirince Releases sayfasındaki taslağı yayınla.
+2. Etiketi gönder: `git tag v0.3.2 && git push origin v0.3.2`
+3. GitHub Actions derlemeyi bitirince sürüm kendiliğinden yayınlanır.
 
 ## Geliştirici
 

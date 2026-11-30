@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<title>Miyavsu tanıtım</title>
+<style>
+  html, body { margin: 0; width: 720px; height: 540px; overflow: hidden; }
+  body { font-family: system-ui, "Segoe UI", "DejaVu Sans", sans-serif; color: #4a2f1d;
+         background: #fdf0e0; /* düz renk: GIF çok daha küçük çıkar */ }
+  #stage { position: absolute; left: 80px; top: 22px; width: 560px; height: 420px; border: 0; }
+  #caption { position: absolute; left: 0; right: 0; top: 452px; text-align: center; font-size: 27px;
+             font-weight: 800; letter-spacing: -.2px; transition: opacity .25s; }
+  #caption.out { opacity: 0; }
+  #cursor { position: absolute; width: 26px; height: 26px; display: none; pointer-events: none;
+            filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
+  .card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+          justify-content: center; gap: 6px; background: inherit; transition: opacity .5s; }
+  .card.out { opacity: 0; }
+  .card img { width: 132px; height: 132px; }
+  .card h1 { font-size: 70px; margin: 6px 0 0; letter-spacing: -2px; }
+  .card p { font-size: 23px; margin: 0; font-weight: 600; opacity: .8; max-width: 22em; text-align: center; }
+  .card .url { font-size: 20px; font-weight: 700; margin-top: 14px; opacity: 1; color: #b3541e; }
+</style>
+</head>
+<body>
+<iframe id="stage" src="../../ui/index.html?hour=14"></iframe>
+<div id="caption" class="out"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2 L4 19 L8.6 14.8 L11.6 21.5 L14.4 20.3 L11.5 13.7 L17.6 13.5 Z" fill="#fff" stroke="#222" stroke-width="1.6" stroke-linejoin="round"/></svg>
+<div id="title" class="card">
+  <img src="../../ui/icon.png" alt="">
+  <h1>Miyavsu</h1>
+  <p>Sen klavye ve mouse kullandıkça seni taklit eden masaüstü kedisi</p>
+</div>
+<div id="end" class="card out">
+  <img src="../../ui/icon.png" alt="">
+  <h1>Miyavsu</h1>
+  <p>Windows için ücretsiz</p>
+  <p class="url">github.com/halilcankaroglu/miyavsu</p>
+</div>
+<script src="director.js"></script>
+</body>
+</html>

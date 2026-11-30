@@ -99,10 +99,22 @@ html, body {
 .ear { transition: transform .25s ease-out; }
 .ear-l { transform-origin: 122px 62px; }
 .ear-r { transform-origin: 198px 62px; }
-.fast .ear-l { transform: rotate(-20deg) translateY(4px); }
-.fast .ear-r { transform: rotate(20deg) translateY(4px); }
-.skin-scottish.fast .ear-l { transform: rotate(-7deg) translateY(3px); }
-.skin-scottish.fast .ear-r { transform: rotate(7deg) translateY(3px); }
+.fast .ear-l, .grumpy .ear-l { transform: rotate(-20deg) translateY(4px); }
+.fast .ear-r, .grumpy .ear-r { transform: rotate(20deg) translateY(4px); }
+.skin-scottish.fast .ear-l, .skin-scottish.grumpy .ear-l { transform: rotate(-7deg) translateY(3px); }
+.skin-scottish.fast .ear-r, .skin-scottish.grumpy .ear-r { transform: rotate(7deg) translateY(3px); }
+
+/* Trip atarken: çatık kaş, somurtan ağız */
+#brows, #frown { display: none; }
+.grumpy #brows, .grumpy #frown { display: inline; }
+.grumpy .mouth { display: none; }
+.grumpy .blush { opacity: .2; }
+
+/* Kuru mama */
+#kibble { display: none; }
+.holding-kibble #kibble { display: inline; }
+.kibble { fill: #a8703a; stroke: #7a4f26; stroke-width: 1.3; }
+.kibble-dot { fill: #c99560; }
 #sweat { fill: #7cc4f2; stroke: #4c9fd6; stroke-width: 1; display: none; }
 .fast #sweat { display: inline; animation: sweat 1s ease-in infinite; }
 
@@ -110,8 +122,8 @@ html, body {
 .acc, .season { display: none; }
 .acc-bowtie .acc.acc-bowtie, .acc-glasses .acc.acc-glasses, .acc-headphones .acc.acc-headphones,
 .season-winter .season.season-winter, .season-summer .season.season-summer { display: inline; }
-.bow { fill: #e5484d; stroke: #b9383c; stroke-width: 1.2; stroke-linejoin: round; }
-.bow-knot { fill: #c53a3f; }
+.bow { fill: #3b82f6; stroke: #2563eb; stroke-width: 1.2; stroke-linejoin: round; }
+.bow-knot { fill: #1d4ed8; }
 .lens { fill: rgba(255, 255, 255, .14); stroke: #3a2d25; stroke-width: 2.6; }
 .frame { stroke: #3a2d25; stroke-width: 2.6; stroke-linecap: round; fill: none; }
 .phone-band { stroke: #2f3340; stroke-width: 7; stroke-linecap: round; fill: none; }
@@ -132,9 +144,16 @@ html, body {
 #zzz text { font-family: system-ui, sans-serif; font-weight: 800; fill: #6f86b3; opacity: 0;
             animation: zzz 2.4s ease-in-out infinite; }
 #bubble { display: none; }
-.knocking #bubble { display: inline; animation: pop .25s ease-out; transform-origin: 214px 48px; }
+.knocking #bubble, .talking #bubble { display: inline; animation: pop .25s ease-out; transform-origin: 214px 48px; }
 .bubble-shape { fill: #fff; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
 #bubble-text { font: 700 13px system-ui, sans-serif; fill: var(--ink); text-anchor: middle; }
+
+/* Havada süzülen yazılar ("miyav", "nom"), kırıntılar, ter damlaları */
+.word { font: 800 13px system-ui, sans-serif; fill: var(--ink); stroke: #fff; stroke-width: 3;
+        paint-order: stroke; stroke-linejoin: round; text-anchor: middle;
+        animation: word 1.5s ease-out forwards; }
+.crumb { fill: #a8703a; animation: crumb .7s ease-in forwards; }
+.drop { fill: #7cc4f2; stroke: #4c9fd6; stroke-width: 1; animation: drop .8s ease-in forwards; }
 
 /* Gizliyken hiçbir şey çizilmez. */
 .hidden { display: none !important; }
@@ -191,6 +210,21 @@ html, body {
   0% { transform: translateY(0) scale(.4); opacity: 0; }
   20% { opacity: 1; }
   100% { transform: translateY(-34px) scale(1); opacity: 0; }
+}
+@keyframes word {
+  0% { transform: translateY(6px) scale(.5); opacity: 0; }
+  18% { transform: translateY(0) scale(1); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translateY(-30px) scale(1); opacity: 0; }
+}
+@keyframes crumb {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(36px); opacity: 0; }
+}
+@keyframes drop {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(42px); opacity: 0; }
 }
 @keyframes zzz {
   0% { transform: translate(-4px, 6px); opacity: 0; }

@@ -69,8 +69,26 @@ const ACTS = {
   tailchase: { ms: 3200, cancel: true }, // kuyruğuna pati atar
   stretch: { ms: 1800, cancel: false }, // gerinir
   knock: { ms: 7000, cancel: false }, // "mola zamanı" diye ekranı tıklatır
+  snack: { ms: 4800, cancel: false }, // cebinden kuru mama çıkarıp yer
+  grump: { ms: 3600, cancel: false }, // durduk yere trip atar
+  message: { ms: 0, cancel: false }, // kendi kendine yazıp mesaj gösterir (süre metne göre)
+  frenzy: { ms: 7000, cancel: false }, // hızlanarak "miyav miyav" yazar
 };
-const IDLE_ACTS = ["groom", "groom", "yawn", "tailchase"]; // groom iki kat olası
+// Rastgele çıkan animasyonlar. Hepsi bir "torbaya" konup karıştırılır ve
+// sırayla çekilir (bkz. drawRandomAct): böylece sıra her turda değişir ama
+// her turda hepsi bir kez oynar ve hiçbiri art arda gelmez.
+// "rat": cebinden gerçek fare çıkarma şakası.
+const RANDOM_ACTS = ["groom", "yawn", "tailchase", "snack", "grump", "message", "frenzy", "rat"];
+// Sen çalışırken araya girebilenler (diğerleri yalnızca boştayken oynar).
+const WORK_ACTS = ["snack", "grump", "message", "frenzy", "rat"];
+const SURPRISE_CHECK_MS = 20000; // çalışırken bu aralıkla zar atılır
+const SURPRISE_CHANCE = 0.15; // her zarda bir animasyonun başlama olasılığı
+
+const SNACK_BITES = 3; // obur kedi: üç mama
+const TYPE_MS = 150; // mesaj yazarken harf başına süre
+const MESSAGE_HOLD_MS = 2200; // mesaj yazıldıktan sonra ekranda kalma süresi
+const FRENZY_TAP_MS = [170, 38]; // çılgın yazmada vuruş aralığı: başta, en hızlıyken
+const FRENZY_TYPING = 0.82; // sürenin bu kadarı yazma, kalanı soluklanma
 
 // Yazma hızı ve yorgunluk
 const RATE_WINDOW_MS = 3000;
@@ -105,10 +123,6 @@ const ARM_BACK_Y = 150;
 
 // "Cebinden gerçek fare çıkarma" şakası
 const GAG = {
-  FIRST_MS: 10000, // açılıştan sonra en erken
-  CHECK_MS: 1000, // mouse kullanılırken bu aralıkla zar atılır
-  CHANCE: 0.05, // her zarda şakanın başlama olasılığı
-  COOLDOWN_MS: 45000, // iki şaka arası en kısa süre
   REACH_MS: 450, // patinin cebe uzanma süresi
   USE_MS: 9000, // fareyi mouse gibi kullanma süresi
   FLEE_MS: 900, // farenin kaçma süresi
@@ -119,9 +133,17 @@ const UPDATE_FIRST_MS = 15000;
 const UPDATE_EVERY_MS = 24 * 3600 * 1000;
 
 const TEXT = {
-  tr: { squeak: "cik!", breakTime: "Mola zamanı!" },
-  en: { squeak: "squeak!", breakTime: "Break time!" },
+  tr: {
+    squeak: "cik!", breakTime: "Mola zamanı!", nom: "nom", grump: "hıh!", phew: "puf...",
+    messages: ["seni seviyorum ♥", "merhaba!", "helloo", "miyav"],
+  },
+  en: {
+    squeak: "squeak!", breakTime: "Break time!", nom: "nom", grump: "hmph!", phew: "phew...",
+    messages: ["i love you ♥", "hello!", "helloo", "meow"],
+  },
 };
+// Kedi dili her dilde aynıdır.
+const MEOWS = ["miyav", "miyavv", "miyav!", "miyavvv", "mrrr", "miyav?", "MİYAV"];
 
 // ---------------------------------------------------------------------------
 // Yardımcılar
@@ -192,6 +214,9 @@ function setOneClass(prefix, values, chosen) {
   for (const v of values) svg.classList.toggle(prefix + v, v === chosen);
 }
 
+/** Geçerli dildeki metinler. */
+const text = () => TEXT[settings.lang] ?? TEXT.en;
+
 function applySettings(next) {
   Object.assign(settings, next);
   setOneClass("skin-", SKINS, settings.skin);
@@ -200,9 +225,7 @@ function applySettings(next) {
   setOneClass("season-", ["winter", "summer"], settings.seasonal ? season(clock()) : null);
   svg.classList.toggle("hidden", !settings.visible);
 
-  const text = TEXT[settings.lang] ?? TEXT.en;
-  document.getElementById("squeak").textContent = text.squeak;
-  document.getElementById("bubble-text").textContent = text.breakTime;
+  document.getElementById("squeak").textContent = text().squeak;
   if (!settings.sound) setPurr(false);
 }
 
@@ -249,44 +272,118 @@ function playChime() {
   blip([[0, 1318], [0.6, 1318]], { gain: 0.06, delay: 0.14 });
 }
 
-/** Mırlama: alçak bir uğultunun saniyede ~24 kez titretilmesi. */
+/** Kahverengi gürültü (alçak frekansları baskın hışırtı) içeren 2 saniyelik tampon. */
+function noiseBuffer(ctx) {
+  const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < data.length; i++) {
+    last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+    data[i] = last * 3.5;
+  }
+  return buffer;
+}
+
+/**
+ * Mırlama ses zincirini kurar ve `destination`a bağlar.
+ *
+ * Gerçek mırlama, saniyede ~25 kez tekrarlayan kısa "tık"lardan oluşur ve
+ * nefesle birlikte dalgalanır: nefes alırken biraz daha hızlı ve parlak,
+ * verirken daha yavaş ve boğuk. Burada hışırtı + alçak bir uğultu, 25 Hz'lik
+ * testere dişi dalgayla darbelere bölünür; ~2,4 saniyelik bir "nefes" dalgası
+ * da hem ses yüksekliğini hem darbe hızını hem tınıyı hafifçe oynatır.
+ */
+function buildPurr(ctx, destination) {
+  const master = ctx.createGain();
+  master.gain.value = 0;
+  master.connect(destination);
+
+  const breathGain = ctx.createGain(); // nefesle dalgalanan ses yüksekliği
+  breathGain.gain.value = 0.68;
+  breathGain.connect(master);
+
+  const pulseGain = ctx.createGain(); // saniyede ~25 darbe
+  pulseGain.gain.value = 0.5;
+  pulseGain.connect(breathGain);
+
+  const tone = ctx.createBiquadFilter(); // hışırtının tınısı
+  tone.type = "bandpass";
+  tone.frequency.value = 240;
+  tone.Q.value = 0.7;
+  tone.connect(pulseGain);
+
+  const noise = ctx.createBufferSource();
+  noise.buffer = noiseBuffer(ctx);
+  noise.loop = true;
+  noise.connect(tone);
+
+  const rumble = ctx.createOscillator(); // göğüsten gelen alçak uğultu
+  const rumbleGain = ctx.createGain();
+  rumble.type = "triangle";
+  rumble.frequency.value = 47;
+  rumbleGain.gain.value = 0.13;
+  rumble.connect(rumbleGain).connect(pulseGain);
+
+  const pulse = ctx.createOscillator(); // darbeler: keskin başlayıp sönen testere dişi
+  const pulseDepth = ctx.createGain();
+  pulse.type = "sawtooth";
+  pulse.frequency.value = 25;
+  pulseDepth.gain.value = 0.5;
+  pulse.connect(pulseDepth).connect(pulseGain.gain);
+
+  const breath = ctx.createOscillator(); // nefes: ~2,4 saniyede bir tur
+  breath.frequency.value = 0.42;
+  const toVolume = ctx.createGain();
+  const toRate = ctx.createGain();
+  const toTone = ctx.createGain();
+  toVolume.gain.value = 0.3;
+  toRate.gain.value = 2.2;
+  toTone.gain.value = 55;
+  breath.connect(toVolume).connect(breathGain.gain);
+  breath.connect(toRate).connect(pulse.frequency);
+  breath.connect(toTone).connect(tone.frequency);
+
+  const sources = [noise, rumble, pulse, breath];
+  for (const node of sources) node.start();
+  return { master, sources };
+}
+const PURR_VOLUME = 1.1;
+
 function setPurr(on) {
   if (!on) {
     const purr = audio.purr;
     if (!purr) return;
     audio.purr = null;
     const t = audio.ctx.currentTime;
-    purr.master.gain.setTargetAtTime(0, t, 0.08);
-    for (const node of purr.sources) node.stop(t + 0.5);
+    purr.master.gain.setTargetAtTime(0, t, 0.12);
+    for (const node of purr.sources) node.stop(t + 0.7);
     return;
   }
   if (audio.purr) return;
   const ctx = audioContext();
   if (!ctx) return;
-  const master = ctx.createGain();
-  const tremolo = ctx.createGain();
-  const filter = ctx.createBiquadFilter();
-  filter.type = "lowpass";
-  filter.frequency.value = 380;
-  master.gain.value = 0;
-  tremolo.gain.value = 0.5;
-  const sources = [55, 82.5].map((hz) => {
-    const osc = ctx.createOscillator();
-    osc.type = "sawtooth";
-    osc.frequency.value = hz;
-    osc.connect(filter);
-    return osc;
-  });
-  const lfo = ctx.createOscillator();
-  const lfoDepth = ctx.createGain();
-  lfo.frequency.value = 24;
-  lfoDepth.gain.value = 0.5;
-  lfo.connect(lfoDepth).connect(tremolo.gain);
-  filter.connect(tremolo).connect(master).connect(ctx.destination);
-  sources.push(lfo);
-  for (const node of sources) node.start();
-  master.gain.setTargetAtTime(0.14, ctx.currentTime, 0.15);
-  audio.purr = { master, sources };
+  audio.purr = buildPurr(ctx, ctx.destination);
+  audio.purr.master.gain.setTargetAtTime(PURR_VOLUME, ctx.currentTime, 0.25);
+}
+
+/** Mama çıtırtısı: art arda iki kısa, tiz hışırtı. */
+function playCrunch() {
+  const ctx = audioContext();
+  if (!ctx) return;
+  for (const delay of [0, 0.11]) {
+    const t0 = ctx.currentTime + delay;
+    const src = ctx.createBufferSource();
+    const filter = ctx.createBiquadFilter();
+    const vol = ctx.createGain();
+    src.buffer = noiseBuffer(ctx);
+    filter.type = "highpass";
+    filter.frequency.value = 900;
+    vol.gain.setValueAtTime(0.5, t0);
+    vol.gain.exponentialRampToValueAtTime(0.001, t0 + 0.07);
+    src.connect(filter).connect(vol).connect(ctx.destination);
+    src.start(t0, Math.random());
+    src.stop(t0 + 0.08);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -316,6 +413,9 @@ const armLayers = {
 };
 const mouseEl = document.getElementById("mouse");
 const ratEl = document.getElementById("rat");
+const ratArtEl = document.getElementById("rat-art");
+const bubbleTextEl = document.getElementById("bubble-text");
+const particlesEl = document.getElementById("particles");
 const headEl = document.getElementById("head");
 const yawnEl = document.getElementById("yawn");
 const heartsEl = document.getElementById("hearts");
@@ -342,9 +442,11 @@ let petting = false;
 let nextHeart = 0;
 
 // Kendi başına hareketler
-let act = null; // { name, since, until }
+let act = null; // { name, since, until, ms, ...harekete özel alanlar }
 let nextIdleAct = startedAt + IDLE_FIRST_MS;
+let nextSurpriseCheck = startedAt + SURPRISE_CHECK_MS;
 let deepSince = null; // derin uykunun başladığı an
+let asleep = false; // gözleri kapalı uyukluyor ya da derin uykuda
 
 // Yazma hızı, yorgunluk, mola
 const tapTimes = [];
@@ -354,7 +456,45 @@ let tiredYawned = false;
 let workStart = startedAt;
 let nextBreakAt = startedAt + WORK_MS;
 
-const gag = { phase: "none", since: 0, allowedAt: startedAt + GAG.FIRST_MS, nextCheck: 0 };
+const gag = { phase: "none", since: 0 };
+
+// Rastgele animasyon torbası
+const actBag = [];
+let lastRandomAct = null;
+
+function shuffled(items) {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/**
+ * Torbadan, şu an oynatılabilen (`allowed`) sıradaki animasyonu çeker.
+ *
+ * - Bir önceki animasyonla aynısı çekilmez (art arda tekrar olmaz).
+ * - Uygun olmayanlar torbada sırasını bekler; uygun olan hiç kalmadıysa
+ *   torba, içinde zaten bekleyenler dışındakilerle yeniden doldurulur.
+ * - Hiçbir uygun animasyon yoksa null döner.
+ */
+function drawRandomAct(allowed) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const i = actBag.findIndex((name) => name !== lastRandomAct && allowed(name));
+    if (i >= 0) {
+      lastRandomAct = actBag[i];
+      return actBag.splice(i, 1)[0];
+    }
+    actBag.push(...shuffled(RANDOM_ACTS.filter((name) => !actBag.includes(name))));
+  }
+  return null;
+}
+
+function startRandomAct(name, now) {
+  if (name === "rat") setGagPhase("reach", now);
+  else startAct(name, now);
+}
 
 function isNight() {
   const hour = clock().getHours();
@@ -362,17 +502,48 @@ function isNight() {
 }
 
 function startAct(name, now) {
-  act = { name, since: now, until: now + ACTS[name].ms };
-  if (name === "knock") playChime();
+  act = { name, since: now, ms: ACTS[name].ms };
+  switch (name) {
+    case "knock":
+      bubbleTextEl.textContent = text().breakTime;
+      playChime();
+      break;
+    case "message": {
+      const messages = text().messages;
+      act.text = messages[Math.floor(Math.random() * messages.length)];
+      act.typed = 0;
+      act.ms = 400 + act.text.length * TYPE_MS + MESSAGE_HOLD_MS;
+      bubbleTextEl.textContent = "";
+      break;
+    }
+    case "grump":
+      spawnWord(text().grump, FACE.x + 52, 46);
+      break;
+    case "snack":
+      act.bites = 0;
+      break;
+    case "frenzy":
+      act.nextTap = now + 300;
+      act.nextWord = now + 500;
+      act.nextDrop = now + 600;
+      act.side = "left";
+      act.phew = false;
+      break;
+  }
+  act.until = now + act.ms;
 }
 
 /** Süren hareketin 0..1 arası ilerlemesi (o hareket sürmüyorsa null). */
 function actProgress(name, now) {
   if (!act || act.name !== name) return null;
-  return clamp((now - act.since) / ACTS[name].ms, 0, 1);
+  return clamp((now - act.since) / act.ms, 0, 1);
 }
 
-function tap(name) {
+/**
+ * Pati bir tuşa vurur. `own` doğruysa bu, kedinin kendi kendine yazmasıdır:
+ * senin yazma hızın ve yorgunluk hesabına katılmaz.
+ */
+function tap(name, own = false) {
   const paw = paws[name];
   const now = performance.now();
   const [c0, c1] = paw.cols;
@@ -387,6 +558,7 @@ function tap(name) {
   el.classList.add("hit");
   setTimeout(() => el.classList.remove("hit"), TAP_MS);
 
+  if (own) return;
   // Yazma hızı ve aralıksız yazma serisi.
   if (now - lastTapAt > STREAK_GAP_MS) {
     streakStart = now;
@@ -442,21 +614,14 @@ function setGagPhase(phase, now) {
   gag.phase = phase;
   gag.since = now;
   if (phase === "use") Object.assign(ratPos, POCKET);
-  if (phase === "none") gag.allowedAt = now + GAG.COOLDOWN_MS;
 }
 
 /** Şakanın aşamaları: none -> reach (cebe uzan) -> use (fareyi kullan) -> flee (fare kaçar). */
-function updateGag(now, idle) {
+function updateGag(now) {
   const elapsed = now - gag.since;
   switch (gag.phase) {
-    case "none": {
-      const usingMouse = input.device === "mouse" && idle < 400;
-      if (usingMouse && !hunting && !petting && !act && now >= gag.nextCheck) {
-        gag.nextCheck = now + GAG.CHECK_MS;
-        if (now >= gag.allowedAt && Math.random() < GAG.CHANCE) setGagPhase("reach", now);
-      }
+    case "none": // şaka, rastgele animasyon torbasından çekilince başlar
       break;
-    }
     case "reach":
       if (elapsed > GAG.REACH_MS) setGagPhase("use", now);
       break;
@@ -484,6 +649,103 @@ function spawnHeart() {
   heart.addEventListener("animationend", () => holder.remove());
 }
 
+/**
+ * Kendi animasyonu bitince silinen küçük bir öğe ekler. Animasyon öğenin kendi
+ * dönüşümünü kullandığı için konum ve dönüş dıştaki gruptadır.
+ */
+function spawnParticle(el, x, y, rotate = 0) {
+  const holder = document.createElementNS(SVG_NS, "g");
+  holder.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rotate.toFixed(1)})`);
+  holder.appendChild(el);
+  particlesEl.appendChild(holder);
+  el.addEventListener("animationend", () => holder.remove());
+}
+
+/** Havada süzülüp kaybolan yazı ("miyav", "nom"...). */
+function spawnWord(content, x, y, size = 13) {
+  const el = document.createElementNS(SVG_NS, "text");
+  el.setAttribute("class", "word");
+  el.style.fontSize = size + "px";
+  el.textContent = content;
+  spawnParticle(el, x, y, (Math.random() - 0.5) * 22);
+}
+
+function spawnCrumbs(x, y) {
+  for (let i = 0; i < 4; i++) {
+    const el = document.createElementNS(SVG_NS, "circle");
+    el.setAttribute("class", "crumb");
+    el.setAttribute("r", (1.2 + Math.random() * 1.3).toFixed(1));
+    spawnParticle(el, x + (Math.random() - 0.5) * 12, y, (Math.random() - 0.5) * 50);
+  }
+}
+
+function spawnDrop() {
+  const el = document.createElementNS(SVG_NS, "path");
+  const side = Math.random() < 0.5 ? -1 : 1;
+  el.setAttribute("class", "drop");
+  el.setAttribute("d", "M0 -5 q4.5 7 0 9.5 q-4.5 -2.5 0 -9.5 Z");
+  spawnParticle(el, FACE.x + side * (38 + Math.random() * 30), 48 + Math.random() * 26, side * 10);
+}
+
+/** Süren hareketin kare başına işleri: yazı yazma, kırıntı, ter... */
+function updateAct(now) {
+  const t = (now - act.since) / act.ms;
+  switch (act.name) {
+    case "message": {
+      // Harfler tek tek yazılır; her harfte patilerden biri klavyeye vurur.
+      const typed = clamp(Math.floor((now - act.since - 400) / TYPE_MS), 0, act.text.length);
+      if (typed > act.typed) {
+        for (let i = act.typed; i < typed; i++) tap(i % 2 ? "right" : "left", true);
+        act.typed = typed;
+        bubbleTextEl.textContent = act.text.slice(0, typed);
+        // "seni seviyorum" bitince kalpler uçuşur.
+        if (typed === act.text.length && act.text.includes("♥")) {
+          for (let i = 0; i < 5; i++) setTimeout(spawnHeart, i * 160);
+        }
+      }
+      break;
+    }
+    case "snack": {
+      // Her lokmada mama ağza varınca çıtırtı ve kırıntı.
+      const bite = Math.floor(t * SNACK_BITES);
+      const u = t * SNACK_BITES - bite;
+      const eaten = bite + (u >= 0.55 ? 1 : 0);
+      if (eaten > act.bites && eaten <= SNACK_BITES) {
+        act.bites = eaten;
+        spawnCrumbs(FACE.x + head.x, 124);
+        spawnWord(text().nom, FACE.x + 44 + Math.random() * 14, 104, 11);
+        playCrunch();
+      }
+      break;
+    }
+    case "frenzy": {
+      if (t < FRENZY_TYPING) {
+        // Gittikçe hızlanan vuruşlar, artan ter ve klavyeden uçuşan miyavlar.
+        const speed = Math.pow(t / FRENZY_TYPING, 1.5);
+        const every = lerp(FRENZY_TAP_MS[0], FRENZY_TAP_MS[1], speed);
+        if (now >= act.nextTap) {
+          tap(act.side, true);
+          act.side = act.side === "left" ? "right" : "left";
+          act.nextTap = now + every;
+        }
+        if (now >= act.nextWord) {
+          const meow = MEOWS[Math.floor(Math.random() * MEOWS.length)];
+          spawnWord(meow, KB.x + 14 + Math.random() * (KB.w - 28), KB.y - 2 - Math.random() * 14, 11 + speed * 5);
+          act.nextWord = now + every * 3.2;
+        }
+        if (now >= act.nextDrop) {
+          spawnDrop();
+          act.nextDrop = now + lerp(520, 90, speed);
+        }
+      } else if (!act.phew) {
+        act.phew = true;
+        spawnWord(text().phew, FACE.x + 50, 52);
+      }
+      break;
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Çizim döngüsü
 // ---------------------------------------------------------------------------
@@ -498,7 +760,7 @@ function pawTarget(name, now) {
     return { x: paw.rest.x, y: paw.rest.y - 8 };
   }
   if (act && !petting) {
-    const t = (now - act.since) / ACTS[act.name].ms;
+    const t = (now - act.since) / act.ms;
     switch (act.name) {
       case "groom": // sol pati ağza gider ve küçük hareketlerle yalanır
         if (name === "left") return { x: FACE.x - 19 + head.x, y: 131 + Math.sin(now / 90) * 3.5 };
@@ -515,16 +777,24 @@ function pawTarget(name, now) {
       case "knock": // sol pati kalkıp "cama" vurur
         if (name === "left") return { x: 56, y: 112, scale: 1 + Math.abs(Math.sin(now / 140)) * 0.28 };
         break;
+      case "snack": // sağ pati cebe uzanır, mamayı ağza götürür
+        if (name === "right") {
+          const u = (t * SNACK_BITES) % 1;
+          if (u < 0.28) return POCKET;
+          if (u < 0.55) return { x: FACE.x + head.x, y: 127 };
+        }
+        break;
     }
   }
   // Şaka: sağ pati önce cebe uzanır, sonra farenin sırtında durur.
   if (name === "right" && gag.phase === "reach") return POCKET;
   if (name === "right" && gag.phase === "use") {
-    return { x: ratPos.x, y: ratPos.y + (input.mouseDown ? 17 : 15) };
+    return { x: ratPos.x, y: ratPos.y - (input.mouseDown ? 13 : 15) };
   }
-  // Mouse kullanılırken sağ pati mouse'un üstünde durur.
-  if (name === "right" && input.device === "mouse" && deepSince === null) {
-    return { x: mousePos.x, y: mousePos.y + (input.mouseDown ? 4 : 1) };
+  // Mouse kullanılırken sağ pati mouse'un arkasında durur (tuşlar öndedir);
+  // tıklarken öne doğru bastırır. Uyurken patiler toplanır.
+  if (name === "right" && input.device === "mouse" && !asleep) {
+    return { x: mousePos.x, y: mousePos.y - (input.mouseDown ? 2 : 5) };
   }
   const held = name === "left" ? input.leftHeld : input.rightHeld;
   const down = paw.key && (held || now < paw.downUntil) && now >= paw.liftUntil;
@@ -580,8 +850,19 @@ function frame(now) {
     act = null;
     nextIdleAct = now + rand(IDLE_EVERY_MS);
   }
+  if (act) updateAct(now);
   const busy = hunting || petting || act !== null || gag.phase !== "none";
-  if (!busy) {
+  // Sen çalışırken ara sıra araya giren sürprizler.
+  if (now >= nextSurpriseCheck) {
+    nextSurpriseCheck = now + SURPRISE_CHECK_MS;
+    if (!busy && deepSince === null && idle < IDLE_FIRST_MS && Math.random() < SURPRISE_CHANCE) {
+      // Gerçek fare şakası yalnızca o sırada mouse kullanılıyorsa oynar.
+      const usingMouse = input.device === "mouse";
+      const name = drawRandomAct((n) => WORK_ACTS.includes(n) && (n !== "rat" || usingMouse));
+      if (name) startRandomAct(name, now);
+    }
+  }
+  if (!busy && act === null) {
     if (tired && !tiredYawned && now - lastTapAt > 1500) {
       // Uzun yazma serisinden sonra ilk fırsatta esner.
       tiredYawned = true;
@@ -592,13 +873,29 @@ function frame(now) {
     } else if (deepSince === null && idle > (night ? NIGHT_DEEP_SLEEP_MS : DEEP_SLEEP_MS)) {
       deepSince = now;
     } else if (deepSince === null && idle > IDLE_FIRST_MS && now >= nextIdleAct) {
-      startAct(IDLE_ACTS[Math.floor(Math.random() * IDLE_ACTS.length)], now);
+      // Boştayken fare şakası dışındaki her şey oynayabilir.
+      const name = drawRandomAct((n) => n !== "rat");
+      if (name) startRandomAct(name, now);
     }
   }
   const deep = deepSince !== null && !hunting && !petting;
   const acting = act && !hunting && !petting ? act.name : null;
+  const sleepy = idle > (night ? NIGHT_SLEEP_MS : SLEEP_MS) && acting === null;
+  asleep = (sleepy || deep) && !hunting && !petting;
 
-  updateGag(now, idle);
+  // Harekete özel durumlar
+  let snackChew = 0; // 0..1: mama çiğneme
+  let holdingKibble = false;
+  if (acting === "snack") {
+    const u = (actProgress("snack", now) * SNACK_BITES) % 1;
+    holdingKibble = u >= 0.24 && u < 0.55;
+    if (u >= 0.55) snackChew = 1;
+  }
+  const frenzyT = acting === "frenzy" ? actProgress("frenzy", now) : null;
+  const frenzyTyping = frenzyT !== null && frenzyT < FRENZY_TYPING;
+  const panting = frenzyT !== null && !frenzyTyping;
+
+  updateGag(now);
   const ratOut = gag.phase === "use" || gag.phase === "flee";
 
   // --- Mouse: imlecin ekrandaki konumunu altlık üstünde küçük ölçekte izler ---
@@ -624,14 +921,16 @@ function frame(now) {
       "transform",
       `translate(${ratPos.x.toFixed(2)} ${ratPos.y.toFixed(2)}) scale(${RAT_SCALE})`,
     );
+    ratArtEl.setAttribute("transform", "rotate(180)"); // mouse gibi: burnu öne bakar
   } else if (gag.phase === "flee") {
     // Fare sağa dönüp zıplaya zıplaya ekrandan kaçar.
     ratPos.x += dt * 0.16;
     const hop = Math.abs(Math.sin((now - gag.since) / 55)) * 4;
     ratEl.setAttribute(
       "transform",
-      `translate(${ratPos.x.toFixed(2)} ${(ratPos.y - hop).toFixed(2)}) rotate(90) scale(${RAT_SCALE})`,
+      `translate(${ratPos.x.toFixed(2)} ${(ratPos.y - hop).toFixed(2)}) scale(${RAT_SCALE})`,
     );
+    ratArtEl.setAttribute("transform", "rotate(90)");
   }
 
   // --- Kafa duruşu ---
@@ -657,6 +956,15 @@ function frame(now) {
     hrot = 7;
   } else if (acting === "stretch") {
     hy = 8 * Math.sin(Math.PI * actProgress("stretch", now));
+  } else if (acting === "snack") {
+    hy = snackChew ? 2 + Math.sin(now / 55) * 1.6 : 1; // çiğnerken kafa oynar
+  } else if (acting === "grump") {
+    hx = -5; // kafasını öbür yana çevirir
+    hrot = -5;
+  } else if (frenzyTyping) {
+    hy = 3 + Math.sin(now / 40) * 1.2; // klavyeye eğilmiş, titriyor
+  } else if (panting) {
+    hy = 9; // soluklanıyor
   } else if (deep) {
     hy = 38;
     hrot = -5;
@@ -669,8 +977,11 @@ function frame(now) {
     `translate(${head.x.toFixed(2)} ${head.y.toFixed(2)}) rotate(${head.rot.toFixed(2)} 160 140)`,
   );
 
-  // Esneme ağzı
-  const yawnT = acting === "yawn" ? Math.sin(Math.PI * actProgress("yawn", now)) : 0;
+  // Esneme ağzı (mama çiğnerken ve soluklanırken de küçük açılıp kapanır)
+  let yawnT = 0;
+  if (acting === "yawn") yawnT = Math.sin(Math.PI * actProgress("yawn", now));
+  else if (snackChew) yawnT = 0.3 + Math.abs(Math.sin(now / 55)) * 0.3;
+  else if (panting) yawnT = 0.35 + Math.abs(Math.sin(now / 160)) * 0.25;
   yawnEl.setAttribute("transform", `translate(160 119) scale(${yawnT.toFixed(3)})`);
 
   // --- Patiler ---
@@ -701,7 +1012,13 @@ function frame(now) {
   if (acting === "tailchase") {
     lx = 3.2;
     ly = 1.6;
-  } else if (acting === "knock") {
+  } else if (acting === "grump") {
+    lx = -3.2; // gözlerini kaçırır
+    ly = 0.6;
+  } else if (frenzyTyping) {
+    lx = -0.8;
+    ly = 3; // gözü klavyede
+  } else if (acting === "knock" || acting === "message") {
     lx = 0;
     ly = 0; // doğrudan sana bakar
   } else if (cursor) {
@@ -715,28 +1032,33 @@ function frame(now) {
   }
   look.x = lerp(look.x, lx, k);
   look.y = lerp(look.y, ly, k);
-  look.scale = lerp(look.scale, hunting ? 1.3 : fast ? 0.85 : 1, kSlow);
+  look.scale = lerp(look.scale, hunting ? 1.3 : fast || frenzyTyping ? 0.85 : 1, kSlow);
   const pupilTransform =
     `translate(${look.x.toFixed(2)} ${look.y.toFixed(2)}) scale(${look.scale.toFixed(3)})`;
   for (const el of pupilEls) el.setAttribute("transform", pupilTransform);
 
   if (now >= nextBlink + BLINK_MS) nextBlink = now + rand(BLINK_EVERY_MS);
   const blinking = now >= nextBlink;
-  const sleepy = idle > (night ? NIGHT_SLEEP_MS : SLEEP_MS) && acting === null;
-  const happy = petting;
+  const happy = petting || snackChew > 0;
+  const grumpy = acting === "grump";
   const shut = !hunting && !happy &&
-    (deep || sleepy || blinking || acting === "groom" || acting === "yawn" || acting === "stretch");
-  const lids = !hunting && !happy && !shut && acting !== "knock" && (tired || night);
+    (deep || sleepy || blinking || panting ||
+      acting === "groom" || acting === "yawn" || acting === "stretch");
+  const awakeAct = acting === "knock" || acting === "message" || frenzyTyping;
+  const lids = !hunting && !happy && !shut && (grumpy || (!awakeAct && (tired || night)));
 
   svg.classList.toggle("eyes-shut", shut);
   svg.classList.toggle("eyes-happy", happy);
   svg.classList.toggle("lids", lids);
-  svg.classList.toggle("fast", fast && !hunting && !petting);
+  svg.classList.toggle("fast", (fast || frenzyTyping) && !hunting && !petting);
+  svg.classList.toggle("grumpy", grumpy);
+  svg.classList.toggle("talking", acting === "message");
+  svg.classList.toggle("holding-kibble", holdingKibble);
   svg.classList.toggle("grooming", acting === "groom");
-  svg.classList.toggle("yawning", acting === "yawn");
+  svg.classList.toggle("yawning", yawnT > 0);
   svg.classList.toggle("knocking", acting === "knock");
   svg.classList.toggle("deep-sleep", deep);
-  svg.classList.toggle("hunting", hunting || acting === "tailchase");
+  svg.classList.toggle("hunting", hunting || acting === "tailchase" || grumpy); // kuyruk hızlı
   svg.classList.toggle("clicking", input.mouseDown);
   svg.classList.toggle("rat-mode", ratOut);
 
@@ -757,6 +1079,8 @@ if (window.__TAURI__) {
   event.listen("cat-input", (e) => onInput(e.payload));
   event.listen("cat-settings", (e) => applySettings(e.payload));
   event.listen("cat-visible", (e) => applySettings({ visible: e.payload }));
+  // Uygulama açıkken simgesine tekrar tıklanınca kedi gerinerek selam verir.
+  event.listen("cat-poke", () => startAct("stretch", performance.now()));
   core.invoke("get_settings").then(applySettings);
 
   // Güncelleme denetimi: GitHub'daki son sürümün etiketi Rust tarafına
@@ -780,7 +1104,8 @@ if (window.__TAURI__) {
   // Tarayıcı önizlemesi: index.html doğrudan açıldığında sayfanın kendi
   // klavye/mouse olaylarıyla aynı yükü üretir (Rust tarafı olmadan deneme).
   // Adres satırı seçenekleri: ?skin= &desk= &acc= &lang= &sound=1
-  //   &date=2026-12-25 &hour=2 (tarih/saat), &act=yawn|tailchase|stretch|knock|groom,
+  //   &date=2026-12-25 &hour=2 (tarih/saat),
+  //   &act=groom|yawn|tailchase|stretch|knock|snack|grump|message|frenzy,
   //   &idle=60 (şu kadar saniyedir boşta), &typing=8 (saniyede tuş), &tired, &gag
   const params = new URLSearchParams(location.search);
   if (params.has("date") || params.has("hour")) {

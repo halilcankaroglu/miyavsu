@@ -1,6 +1,6 @@
 [package]
 name = "miyavsu"
-version = "0.3.1"
+version = "0.3.2"
 description = "Klavye ve mouse kullanımını taklit eden masaüstü kedisi"
 authors = ["Halil Çankaroğlu <halilcnk@gmail.com>"]
 license = "PolyForm-Noncommercial-1.0.0"
