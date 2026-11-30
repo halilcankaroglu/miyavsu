@@ -1,0 +1,64 @@
+# Miyavsu
+
+> A free desktop cat that copies you as you type and use the mouse. Free for Windows 10 and 11. Current version: 0.3.2.
+
+Miyavsu is a free desktop cat for Windows. It sits in the corner of your screen, taps the keyboard when you type and reaches for the mouse when you do. Leave it alone and it keeps itself busy.
+
+- Website (Turkish): https://miyavsu.com/
+- Website (English): https://miyavsu.com/en/
+- Download: https://github.com/halilcankaroglu/miyavsu/releases/latest
+- Source code: https://github.com/halilcankaroglu/miyavsu
+- License: PolyForm Noncommercial 1.0.0 (https://github.com/halilcankaroglu/miyavsu/blob/main/LICENSE)
+- Developer: Halil Çankaroğlu (halilcnk@gmail.com)
+- Last updated: 2026-11-30
+
+## What it does
+
+- Types with you: Taps the keyboard with the paw on the side of the key you pressed.
+- Uses the mouse: Switches to the mouse when you do, and clicks when you click.
+- Chases the pointer: Wave the pointer over it quickly and it tries to catch it.
+- Loves being petted: Move the pointer slowly over its head; it purrs and hearts float up.
+- Keeps busy: When idle it grooms, yawns and bats at its own tail.
+- Snacks: A hungry cat: pulls kibble from its pocket and crunches away.
+- Uses a real mouse: Sometimes pushes the mouse aside and uses a live one instead.
+- Sulks: Flattens its ears and pouts for no reason, then forgets about it.
+- Writes to you: Types on its own and leaves you notes like "i love you".
+- Gets carried away: Types faster and faster in cat language: meow, mrrr.
+- Sleeps: After a long idle it naps on the keyboard and stretches when it wakes.
+- Reminds you to rest: After 50 minutes of non-stop work it taps on the screen.
+
+## Privacy
+
+- It never records or sends which keys you press. It only uses the fact that a key on the left or right half of the keyboard was pressed.
+- The daily counter (keys, clicks) only keeps numbers, and they stay on your computer.
+- Its only internet connection is a once-a-day update check, which you can turn off.
+- No account, no sign-up, no ads.
+
+## Questions
+
+### What is Miyavsu?
+Miyavsu is a free desktop cat for Windows. It sits in a corner of the screen on top of other windows and copies you: it taps the keyboard with its paws when you type and reaches for the mouse when you use yours.
+
+### Is Miyavsu free?
+Yes. Miyavsu is free for personal and non-commercial use. There are no ads and no in-app purchases.
+
+### Which operating systems does it run on?
+It currently runs on Windows 10 and Windows 11. macOS and Linux versions are in the works.
+
+### Does it record what I type?
+No. To animate the cat it only uses the fact that a key on the left or right half of the keyboard was pressed; which key it was is never stored or sent anywhere.
+
+### Why does Windows show a security warning?
+The app is not code-signed yet, so Windows may show "Windows protected your PC" the first time you run it. Click "More info" and then "Run anyway" to continue.
+
+### Does it get in the way while I work?
+The cat lets clicks pass through to the window underneath, so it never blocks your work. It hides when a game or video goes full screen, and you can shrink it, move it or hide it from the menu.
+
+### Where are the settings?
+All settings are in the menu of the cat icon in the system tray (next to the clock): cat, size, desk, accessory, sound, language and starting with Windows.
+
+### Is it open source?
+The source code is public on GitHub under the PolyForm Noncommercial 1.0.0 license: personal and non-commercial use is allowed, and commercial use requires contacting the developer.
+
+### Who made Miyavsu?
+Miyavsu was made by Halil Çankaroğlu. It is written in Rust with Tauri.

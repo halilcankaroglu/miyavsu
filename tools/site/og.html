@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!-- Sosyal medya önizleme görseli (docs/og.png) bu sayfanın 1200x630 ekran görüntüsüdür:
+     google-chrome --headless=new --hide-scrollbars --window-size=1200,630 --screenshot=docs/og.png tools/site/og.html -->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Baloo 2"; font-weight: 400 800; src: url("../../docs/fonts/baloo-2-latin-ext-wght-normal.woff2") format("woff2-variations"); unicode-range: U+0100-02BA; }
+  @font-face { font-family: "Baloo 2"; font-weight: 400 800; src: url("../../docs/fonts/baloo-2-latin-wght-normal.woff2") format("woff2-variations"); unicode-range: U+0000-00FF, U+0131; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body { background: #dfe9f3; color: #33261c; font-family: "Baloo 2", sans-serif; display: grid; grid-template-columns: 1fr 560px; gap: 40px; align-items: center; padding: 0 64px; box-sizing: border-box; position: relative; }
+  .brand { display: flex; align-items: center; gap: 18px; font-size: 64px; font-weight: 800; line-height: 1; }
+  .brand img { width: 84px; height: 84px; border-radius: 20px; }
+  h1 { font-size: 62px; line-height: 1.02; margin: 30px 0 0; font-weight: 800; letter-spacing: -1px; }
+  p { font: 600 28px/1.3 "Baloo 2", sans-serif; margin: 18px 0 0; color: #6a5a4d; }
+  .window { background: #fdf0e0; border: 3px solid #33261c; border-radius: 28px; overflow: hidden; box-shadow: 0 12px 0 rgba(51, 38, 28, .16); }
+  .window img { display: block; width: 100%; }
+  .desk { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: #c79061; border-top: 8px solid #9c6a42; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="brand"><img src="../../docs/favicon.png" alt="">Miyavsu</div>
+    <h1>Seni taklit eden masaüstü kedisi</h1>
+    <p>The desktop cat that copies you. Free for Windows.</p>
+  </div>
+  <div class="window"><img src="og-cat.png" alt=""></div>
+  <div class="desk"></div>
+</body>
+</html>

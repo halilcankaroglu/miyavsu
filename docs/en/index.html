@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miyavsu: the desktop cat that copies your typing (free, Windows)</title>
+<meta name="description" content="Miyavsu is a free desktop cat that copies you as you type and use the mouse. Download it for Windows 10 and 11; it never records which keys you press.">
+<link rel="canonical" href="https://miyavsu.com/en/">
+<link rel="alternate" hreflang="tr" href="https://miyavsu.com/">
+<link rel="alternate" hreflang="en" href="https://miyavsu.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://miyavsu.com/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Miyavsu">
+<meta property="og:title" content="Miyavsu: the desktop cat that copies your typing (free, Windows)">
+<meta property="og:description" content="Miyavsu is a free desktop cat that copies you as you type and use the mouse. Download it for Windows 10 and 11; it never records which keys you press.">
+<meta property="og:url" content="https://miyavsu.com/en/">
+<meta property="og:image" content="https://miyavsu.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Halil Çankaroğlu">
+<meta name="theme-color" content="#dfe9f3">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="preload" href="../fonts/baloo-2-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Miyavsu",
+  "description": "A free desktop cat that copies you as you type and use the mouse.",
+  "url": "https://miyavsu.com/en/",
+  "image": "https://miyavsu.com/og.png",
+  "screenshot": "https://miyavsu.com/img/mesaj.png",
+  "applicationCategory": "DesktopEnhancementApplication",
+  "operatingSystem": "Windows 10, Windows 11",
+  "softwareVersion": "0.3.2",
+  "downloadUrl": "https://github.com/halilcankaroglu/miyavsu/releases/latest",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "license": "https://github.com/halilcankaroglu/miyavsu/blob/main/LICENSE",
+  "inLanguage": [
+    "tr",
+    "en"
+  ],
+  "author": {
+    "@type": "Person",
+    "name": "Halil Çankaroğlu",
+    "url": "https://github.com/halilcankaroglu"
+  },
+  "sameAs": [
+    "https://github.com/halilcankaroglu/miyavsu"
+  ],
+  "dateModified": "2026-11-30"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is Miyavsu?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Miyavsu is a free desktop cat for Windows. It sits in a corner of the screen on top of other windows and copies you: it taps the keyboard with its paws when you type and reaches for the mouse when you use yours."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is Miyavsu free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Miyavsu is free for personal and non-commercial use. There are no ads and no in-app purchases."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which operating systems does it run on?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It currently runs on Windows 10 and Windows 11. macOS and Linux versions are in the works."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it record what I type?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. To animate the cat it only uses the fact that a key on the left or right half of the keyboard was pressed; which key it was is never stored or sent anywhere."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does Windows show a security warning?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The app is not code-signed yet, so Windows may show \"Windows protected your PC\" the first time you run it. Click \"More info\" and then \"Run anyway\" to continue."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it get in the way while I work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The cat lets clicks pass through to the window underneath, so it never blocks your work. It hides when a game or video goes full screen, and you can shrink it, move it or hide it from the menu."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where are the settings?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "All settings are in the menu of the cat icon in the system tray (next to the clock): cat, size, desk, accessory, sound, language and starting with Windows."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is it open source?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The source code is public on GitHub under the PolyForm Noncommercial 1.0.0 license: personal and non-commercial use is allowed, and commercial use requires contacting the developer."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Who made Miyavsu?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Miyavsu was made by Halil Çankaroğlu. It is written in Rust with Tauri."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="wrap">
+  <div class="top">
+    <a class="brand" href="https://miyavsu.com/en/"><img src="../favicon.png" width="40" height="40" alt="">Miyavsu</a>
+    <nav>
+      <a class="key small" href="#features">Features</a>
+      <a class="key small" href="#cats">Cats</a>
+      <a class="key small" href="#faq">Questions</a>
+      <a class="key small" href="https://github.com/halilcankaroglu/miyavsu">GitHub</a>
+      <a class="key small lang" href="../" hreflang="tr">Türkçe</a>
+    </nav>
+  </div>
+  <div class="hero">
+    <div>
+      <h1>The desktop cat that copies you</h1>
+      <p class="lede">Miyavsu is a free desktop cat for Windows. It sits in the corner of your screen, taps the keyboard when you type and reaches for the mouse when you do. Leave it alone and it keeps itself busy.</p>
+      <div class="actions">
+        <a class="key primary" href="https://github.com/halilcankaroglu/miyavsu/releases/latest">Download for Windows</a>
+        <a href="https://github.com/halilcankaroglu/miyavsu/releases/latest/download/Miyavsu-portable.exe">Portable version</a>
+      </div>
+      <ul class="facts">
+        <li>Free, no ads</li>
+        <li>Windows 10 and Windows 11</li>
+        <li>Never records which keys you press</li>
+        <li>Current version 0.3.2</li>
+      </ul>
+    </div>
+    <div class="window">
+      <video autoplay muted loop playsinline preload="metadata" width="720" height="540" poster="../poster.jpg" aria-label="Intro video showing what Miyavsu does">
+        <source src="../intro.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="features" class="band">
+  <div class="wrap">
+    <h2>What it does</h2>
+    <p>The cat does more than copy you: it gets bored, hungry and grumpy. Its random moves come in a shuffled order, and the same one never plays twice in a row.</p>
+    <ul class="features">
+      <li><img src="../img/yazma.png" width="320" height="240" loading="lazy" alt="Types with you: Taps the keyboard with the paw on the side of the key you pressed."><div><h3>Types with you</h3><p>Taps the keyboard with the paw on the side of the key you pressed.</p></div></li>
+      <li><img src="../img/mouse.png" width="320" height="240" loading="lazy" alt="Uses the mouse: Switches to the mouse when you do, and clicks when you click."><div><h3>Uses the mouse</h3><p>Switches to the mouse when you do, and clicks when you click.</p></div></li>
+      <li><img src="../img/kovalama.png" width="320" height="240" loading="lazy" alt="Chases the pointer: Wave the pointer over it quickly and it tries to catch it."><div><h3>Chases the pointer</h3><p>Wave the pointer over it quickly and it tries to catch it.</p></div></li>
+      <li><img src="../img/sevme.png" width="320" height="240" loading="lazy" alt="Loves being petted: Move the pointer slowly over its head; it purrs and hearts float up."><div><h3>Loves being petted</h3><p>Move the pointer slowly over its head; it purrs and hearts float up.</p></div></li>
+      <li><img src="../img/yalanma.png" width="320" height="240" loading="lazy" alt="Keeps busy: When idle it grooms, yawns and bats at its own tail."><div><h3>Keeps busy</h3><p>When idle it grooms, yawns and bats at its own tail.</p></div></li>
+      <li><img src="../img/mama.png" width="320" height="240" loading="lazy" alt="Snacks: A hungry cat: pulls kibble from its pocket and crunches away."><div><h3>Snacks</h3><p>A hungry cat: pulls kibble from its pocket and crunches away.</p></div></li>
+      <li><img src="../img/fare.png" width="320" height="240" loading="lazy" alt="Uses a real mouse: Sometimes pushes the mouse aside and uses a live one instead."><div><h3>Uses a real mouse</h3><p>Sometimes pushes the mouse aside and uses a live one instead.</p></div></li>
+      <li><img src="../img/trip.png" width="320" height="240" loading="lazy" alt="Sulks: Flattens its ears and pouts for no reason, then forgets about it."><div><h3>Sulks</h3><p>Flattens its ears and pouts for no reason, then forgets about it.</p></div></li>
+      <li><img src="../img/mesaj.png" width="320" height="240" loading="lazy" alt="Writes to you: Types on its own and leaves you notes like &quot;i love you&quot;."><div><h3>Writes to you</h3><p>Types on its own and leaves you notes like &quot;i love you&quot;.</p></div></li>
+      <li><img src="../img/miyav.png" width="320" height="240" loading="lazy" alt="Gets carried away: Types faster and faster in cat language: meow, mrrr."><div><h3>Gets carried away</h3><p>Types faster and faster in cat language: meow, mrrr.</p></div></li>
+      <li><img src="../img/uyku.png" width="320" height="240" loading="lazy" alt="Sleeps: After a long idle it naps on the keyboard and stretches when it wakes."><div><h3>Sleeps</h3><p>After a long idle it naps on the keyboard and stretches when it wakes.</p></div></li>
+      <li><img src="../img/mola.png" width="320" height="240" loading="lazy" alt="Reminds you to rest: After 50 minutes of non-stop work it taps on the screen."><div><h3>Reminds you to rest</h3><p>After 50 minutes of non-stop work it taps on the screen.</p></div></li>
+    </ul>
+    <p class="also">Type fast and its ears go back and it sweats; type for a long time and it gets tired; after midnight it looks sleepy. It hides on its own when another app goes full screen.</p>
+  </div>
+</section>
+
+<section id="cats">
+  <div class="wrap">
+    <h2>Three cats, four desks</h2>
+    <p>Pick the cat, its desk and an accessory from the menu in the system tray.</p>
+    <div class="looks">
+      <div class="shots">
+        <img src="../img/tema-gozluk.png" width="320" height="240" loading="lazy" alt="Odin the orange tabby wearing glasses at a light desk">
+        <img src="../img/tema-oyuncu.png" width="320" height="240" loading="lazy" alt="Ares the grey British cat with headphones at a gamer desk with a rainbow keyboard">
+        <img src="../img/tema-papyon.png" width="320" height="240" loading="lazy" alt="Behlül the white Scottish cat with a blue bow tie at a pastel desk">
+        <img src="../img/tema-bere.png" width="320" height="240" loading="lazy" alt="Odin the orange tabby wearing a New Year beanie">
+      </div>
+      <dl>
+        <dt>Cats</dt>
+        <dd>Behlül (white Scottish), Odin (orange tabby) and Ares (grey British).</dd>
+        <dt>Desks</dt>
+        <dd>Wood, light, a gamer desk with a rainbow keyboard, and pastel.</dd>
+        <dt>Accessories</dt>
+        <dd>Bow tie, glasses, headphones; a beanie at New Year, sunglasses in summer.</dd>
+        <dt>Size</dt>
+        <dd>Small, medium or large; move it to any corner and it remembers the spot.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="install" class="band">
+  <div class="wrap">
+    <h2>How to install</h2>
+    <ol class="steps">
+      <li><h3>Download</h3><p>Get the installer (setup.exe) from the latest release page on GitHub.</p></li>
+      <li><h3>Run it</h3><p>If Windows says it &quot;protected your PC&quot;, click &quot;More info&quot; and then &quot;Run anyway&quot;. The warning appears because the app is not code-signed yet.</p></li>
+      <li><h3>Set it up</h3><p>The cat appears in the bottom-right corner. All settings live in the cat icon next to the clock.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="wrap privacy">
+    <div>
+      <h2>Privacy</h2>
+      <p style="margin-top:12px">To trust an app that watches your keyboard, you need to know what it does. All of Miyavsu&#x27;s source code is public.</p>
+    </div>
+    <ul>
+        <li>It never records or sends which keys you press. It only uses the fact that a key on the left or right half of the keyboard was pressed.</li>
+        <li>The daily counter (keys, clicks) only keeps numbers, and they stay on your computer.</li>
+        <li>Its only internet connection is a once-a-day update check, which you can turn off.</li>
+        <li>No account, no sign-up, no ads.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="faq" class="band">
+  <div class="wrap">
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details><summary>What is Miyavsu?</summary><p>Miyavsu is a free desktop cat for Windows. It sits in a corner of the screen on top of other windows and copies you: it taps the keyboard with its paws when you type and reaches for the mouse when you use yours.</p></details>
+      <details><summary>Is Miyavsu free?</summary><p>Yes. Miyavsu is free for personal and non-commercial use. There are no ads and no in-app purchases.</p></details>
+      <details><summary>Which operating systems does it run on?</summary><p>It currently runs on Windows 10 and Windows 11. macOS and Linux versions are in the works.</p></details>
+      <details><summary>Does it record what I type?</summary><p>No. To animate the cat it only uses the fact that a key on the left or right half of the keyboard was pressed; which key it was is never stored or sent anywhere.</p></details>
+      <details><summary>Why does Windows show a security warning?</summary><p>The app is not code-signed yet, so Windows may show &quot;Windows protected your PC&quot; the first time you run it. Click &quot;More info&quot; and then &quot;Run anyway&quot; to continue.</p></details>
+      <details><summary>Does it get in the way while I work?</summary><p>The cat lets clicks pass through to the window underneath, so it never blocks your work. It hides when a game or video goes full screen, and you can shrink it, move it or hide it from the menu.</p></details>
+      <details><summary>Where are the settings?</summary><p>All settings are in the menu of the cat icon in the system tray (next to the clock): cat, size, desk, accessory, sound, language and starting with Windows.</p></details>
+      <details><summary>Is it open source?</summary><p>The source code is public on GitHub under the PolyForm Noncommercial 1.0.0 license: personal and non-commercial use is allowed, and commercial use requires contacting the developer.</p></details>
+      <details><summary>Who made Miyavsu?</summary><p>Miyavsu was made by Halil Çankaroğlu. It is written in Rust with Tauri.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <h2>Put a cat on your desk</h2>
+    <p>Installing takes less than a minute. If you don&#x27;t like it, one click in the tray menu closes it.</p>
+    <a class="key primary" href="https://github.com/halilcankaroglu/miyavsu/releases/latest">Download for Windows</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p><strong>Miyavsu 0.3.2</strong></p>
+      <p>Developer: Halil Çankaroğlu, <a href="mailto:halilcnk@gmail.com">halilcnk@gmail.com</a></p>
+    </div>
+    <div>
+      <p><a href="https://github.com/halilcankaroglu/miyavsu">Source code (GitHub)</a></p>
+      <p>License: <a href="https://github.com/halilcankaroglu/miyavsu/blob/main/LICENSE">PolyForm Noncommercial 1.0.0</a></p>
+      <p>Last updated: <time datetime="2026-11-30">2026-11-30</time></p>
+    </div>
+  </div>
+</footer>
+<script>
+  // Hareket azaltma tercihi açıksa video kendiliğinden oynamaz; denetimler gösterilir.
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const video = document.querySelector("video");
+    video.pause();
+    video.controls = true;
+  }
+</script>
+</body>
+</html>
