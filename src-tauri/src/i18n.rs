@@ -7,10 +7,20 @@ pub enum Lang {
 }
 
 impl Lang {
+    /// Sistem dili.
     pub fn detect() -> Self {
         match sys_locale::get_locale() {
             Some(locale) if locale.to_lowercase().starts_with("tr") => Lang::Tr,
             _ => Lang::En,
+        }
+    }
+
+    /// Ayarlardaki dil seçimine göre dil: "tr", "en" ya da sistem dili ("auto").
+    pub fn from_setting(setting: &str) -> Self {
+        match setting {
+            "tr" => Lang::Tr,
+            "en" => Lang::En,
+            _ => Lang::detect(),
         }
     }
 
@@ -44,6 +54,11 @@ impl Lang {
             "acc:bowtie" => ("Papyon", "Bow tie"),
             "acc:glasses" => ("Gözlük", "Glasses"),
             "acc:headphones" => ("Kulaklık", "Headphones"),
+            // Dil menüsü, dili bilmeyen biri de bulabilsin diye iki dilde yazılır.
+            "menu.language" => ("Dil / Language", "Dil / Language"),
+            "lang:auto" => ("Sistem dili", "System language"),
+            "lang:tr" => ("Türkçe", "Türkçe"),
+            "lang:en" => ("English", "English"),
             "opt:seasonal" => ("Mevsimlik sürprizler", "Seasonal surprises"),
             "menu.settings" => ("Ayarlar", "Settings"),
             "opt:fullscreen" => ("Tam ekranda gizle", "Hide in full screen"),

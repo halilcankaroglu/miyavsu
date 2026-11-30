@@ -11,6 +11,7 @@ pub const SKINS: [&str; 3] = ["scottish", "tabby", "british"];
 pub const SIZES: [&str; 3] = ["small", "medium", "large"];
 pub const DESKS: [&str; 4] = ["wood", "light", "gamer", "pastel"];
 pub const ACCESSORIES: [&str; 4] = ["none", "bowtie", "glasses", "headphones"];
+pub const LANGUAGES: [&str; 3] = ["auto", "tr", "en"];
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -19,6 +20,8 @@ pub struct Settings {
     pub size: String,
     pub desk: String,
     pub accessory: String,
+    /// "auto" sistem dilini izler; "tr" ve "en" dili sabitler.
+    pub language: String,
     /// Yılbaşında bere, yazın güneş gözlüğü gibi mevsimlik sürprizler.
     pub seasonal: bool,
     pub sound: bool,
@@ -37,6 +40,7 @@ impl Default for Settings {
             size: "medium".into(),
             desk: "wood".into(),
             accessory: "none".into(),
+            language: "auto".into(),
             seasonal: true,
             sound: false,
             hide_fullscreen: true,
@@ -50,7 +54,12 @@ impl Default for Settings {
 impl Settings {
     /// Kedi penceresinin ölçeği.
     pub fn scale(&self) -> f64 {
-        match self.size.as_str() {
+        Self::scale_of(&self.size)
+    }
+
+    /// Bir boyut adının ölçeği.
+    pub fn scale_of(size: &str) -> f64 {
+        match size {
             "small" => 0.75,
             "large" => 1.35,
             _ => 1.0,
@@ -71,6 +80,9 @@ impl Settings {
         }
         if !ACCESSORIES.contains(&self.accessory.as_str()) {
             self.accessory = defaults.accessory;
+        }
+        if !LANGUAGES.contains(&self.language.as_str()) {
+            self.language = defaults.language;
         }
         self
     }

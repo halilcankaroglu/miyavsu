@@ -15,7 +15,7 @@ use device_query::{DeviceQuery, DeviceState, Keycode};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
-use crate::{refresh_visibility, AppState};
+use crate::{refresh_visibility, tray_items, AppState};
 
 /// Arayüzün dinlediği olayın adı.
 pub const EVENT: &str = "cat-input";
@@ -95,7 +95,6 @@ fn run(app: AppHandle) {
     let mut prev_buttons = first_mouse.button_pressed;
 
     let shared = app.state::<AppState>();
-    let lang = shared.lang;
     let mut last_slow_tick = Instant::now();
     let mut last_stats_save = Instant::now();
     let mut stats_dirty = false;
@@ -172,19 +171,23 @@ fn run(app: AppHandle) {
                 refresh_visibility(&app);
             }
 
-            let mut stats = shared.stats.lock().unwrap();
-            stats.roll_over();
-            let text = stats.summary(lang);
+            // Menü çağrısı ana iş parçacığını beklediği için kilitler önce bırakılır.
+            let lang = shared.lang();
+            let text = {
+                let mut stats = shared.stats.lock().unwrap();
+                stats.roll_over();
+                if stats_dirty && last_stats_save.elapsed() >= STATS_SAVE {
+                    stats.save(&app);
+                    stats_dirty = false;
+                    last_stats_save = Instant::now();
+                }
+                stats.summary(lang)
+            };
             if text != stats_text {
-                if let Some(items) = shared.tray.lock().unwrap().as_ref() {
-                    let _ = items.stats.set_text(&text);
+                if let Some(stats_item) = tray_items(&shared, |items| items.stats.clone()) {
+                    let _ = stats_item.set_text(&text);
                 }
                 stats_text = text;
-            }
-            if stats_dirty && last_stats_save.elapsed() >= STATS_SAVE {
-                stats.save(&app);
-                stats_dirty = false;
-                last_stats_save = Instant::now();
             }
         }
     }

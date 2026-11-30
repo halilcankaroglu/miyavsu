@@ -18,8 +18,8 @@ use serde::Serialize;
 use tauri::{
     menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu},
     tray::TrayIconBuilder,
-    App, AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, State, WebviewUrl,
-    WebviewWindow, WebviewWindowBuilder, Wry,
+    AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, State, WebviewUrl, WebviewWindow,
+    WebviewWindowBuilder, Wry,
 };
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 use tauri_plugin_opener::OpenerExt;
@@ -40,9 +40,11 @@ const RELEASES_URL: &str = "https://github.com/halilcankaroglu/miyavsu/releases/
 /// tauri.conf.json içindeki `additionalBrowserArgs` ile birebir aynı tutulmalı.
 const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required";
 
+/// Tepsi simgesinin kimliği.
+const TRAY_ID: &str = "main";
+
 /// Uygulamanın paylaşılan durumu.
 pub struct AppState {
-    pub lang: Lang,
     pub settings: Mutex<Settings>,
     pub stats: Mutex<Stats>,
     /// Kullanıcı tepsi menüsünden "Kediyi gizle" dedi.
@@ -53,13 +55,39 @@ pub struct AppState {
     pub moving: AtomicBool,
     /// Arayüze en son bildirilen görünürlük.
     pub visible: AtomicBool,
-    /// Başka iş parçacıklarından güncellenen menü satırları.
+    /// GitHub'da bulunan daha yeni sürüm (varsa).
+    pub newer_version: Mutex<Option<semver::Version>>,
+    /// Menü satırları: olay işleyicisi ve diğer iş parçacıkları buradan erişir.
+    /// Dil değişince menü baştan kurulur ve bu alan yenilenir.
     pub tray: Mutex<Option<TrayItems>>,
+}
+
+impl AppState {
+    /// Geçerli arayüz dili.
+    pub fn lang(&self) -> Lang {
+        Lang::from_setting(&self.settings.lock().unwrap().language)
+    }
+}
+
+/// Menü satırlarının bir kopyasını kilit dışına çıkarır.
+///
+/// Menü ve pencere çağrıları ana iş parçacığında çalışıp sonucu bekler; bu
+/// yüzden böyle bir çağrı yapılırken hiçbir kilit tutulmamalıdır (yoksa ana
+/// iş parçacığı aynı kilidi beklerken karşılıklı kilitlenme olur).
+pub fn tray_items<T>(state: &AppState, pick: impl FnOnce(&TrayItems) -> T) -> Option<T> {
+    state.tray.lock().unwrap().as_ref().map(pick)
 }
 
 pub struct TrayItems {
     pub stats: MenuItem<Wry>,
     pub update: MenuItem<Wry>,
+    /// Tek seçimli grupların satırları (`grup:değer` kimlikli).
+    radios: Vec<CheckMenuItem<Wry>>,
+    /// Aç/kapa seçenekleri (`opt:ad` kimlikli).
+    toggles: Vec<CheckMenuItem<Wry>>,
+    move_item: CheckMenuItem<Wry>,
+    hide_item: CheckMenuItem<Wry>,
+    autostart_item: CheckMenuItem<Wry>,
 }
 
 /// Arayüze gönderilen ayarlar.
@@ -73,9 +101,11 @@ struct UiSettings {
 }
 
 fn ui_settings(state: &AppState) -> UiSettings {
+    // Kilit bu satırın sonunda bırakılır; `lang()` aynı kilidi yeniden alır.
+    let settings = state.settings.lock().unwrap().clone();
     UiSettings {
-        settings: state.settings.lock().unwrap().clone(),
-        lang: state.lang.code(),
+        settings,
+        lang: state.lang().code(),
         visible: state.visible.load(Ordering::Relaxed),
     }
 }
@@ -87,6 +117,18 @@ fn emit_settings(app: &AppHandle) {
 
 fn main() {
     tauri::Builder::default()
+        // Tek kopya: uygulama açıkken simgeye tekrar tıklanırsa ikinci bir
+        // kedi açılmaz; açık olan kedi görünür hale gelir ve gerinir.
+        // (Bu eklenti ilk sırada kaydedilmelidir.)
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            let state = app.state::<AppState>();
+            state.user_hidden.store(false, Ordering::Relaxed);
+            if let Some(hide_item) = tray_items(&state, |items| items.hide_item.clone()) {
+                let _ = hide_item.set_checked(false);
+            }
+            refresh_visibility(app);
+            let _ = app.emit("cat-poke", ());
+        }))
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
             None,
@@ -104,13 +146,13 @@ fn main() {
             let handle = app.handle();
             let settings = Settings::load(handle);
             app.manage(AppState {
-                lang: Lang::detect(),
                 stats: Mutex::new(Stats::load(handle)),
                 settings: Mutex::new(settings.clone()),
                 user_hidden: AtomicBool::new(false),
                 fullscreen: AtomicBool::new(false),
                 moving: AtomicBool::new(false),
                 visible: AtomicBool::new(true),
+                newer_version: Mutex::new(None),
                 tray: Mutex::new(None),
             });
 
@@ -127,21 +169,14 @@ fn main() {
             restore_position(&window, &settings);
 
             enable_autostart_on_first_run(handle);
-            build_tray(app, window)?;
+            build_tray(handle)?;
+            #[cfg(debug_assertions)]
+            run_test_menu_events(handle);
             input::spawn(handle.clone());
             Ok(())
         })
-        .build(tauri::generate_context!())
-        .expect("uygulama başlatılamadı")
-        .run(|_app, event| {
-            // Hakkında penceresi kapatılınca uygulama kapanmasın; çıkış
-            // yalnızca tepsi menüsündeki "Çıkış" ile olur (o zaman kod Some'dır).
-            if let tauri::RunEvent::ExitRequested { api, code, .. } = event {
-                if code.is_none() {
-                    api.prevent_exit();
-                }
-            }
-        });
+        .run(tauri::generate_context!())
+        .expect("uygulama başlatılamadı");
 }
 
 /// Arayüz açılışta ayarları sorar.
@@ -160,11 +195,15 @@ fn report_latest_version(app: AppHandle, state: State<AppState>, tag: String) {
     if latest <= app.package_info().version {
         return;
     }
-    if let Some(items) = state.tray.lock().unwrap().as_ref() {
-        let text = format!("{} v{latest}", state.lang.t("update.available"));
-        let _ = items.update.set_text(text);
-        let _ = items.update.set_enabled(true);
+    if let Some(update_item) = tray_items(&state, |items| items.update.clone()) {
+        let _ = update_item.set_text(update_text(state.lang(), &latest));
+        let _ = update_item.set_enabled(true);
     }
+    *state.newer_version.lock().unwrap() = Some(latest);
+}
+
+fn update_text(lang: Lang, latest: &semver::Version) -> String {
+    format!("{} v{latest}", lang.t("update.available"))
 }
 
 /// İlk çalıştırmada otomatik başlatmayı açar. Kullanıcı sonradan menüden
@@ -287,7 +326,7 @@ fn show_about(app: &AppHandle) {
     // yol açtığı için pencere ayrı bir iş parçacığında oluşturulur.
     let app = app.clone();
     thread::spawn(move || {
-        let title = app.state::<AppState>().lang.t("about.title");
+        let title = app.state::<AppState>().lang().t("about.title");
         let result = WebviewWindowBuilder::new(&app, "about", WebviewUrl::App("about.html".into()))
             .title(title)
             .inner_size(340.0, 400.0)
@@ -310,7 +349,7 @@ fn show_about(app: &AppHandle) {
 /// Tek seçimli bir grup için işaretli menü satırları üretir.
 /// Satır kimlikleri `grup:değer` biçimindedir (ör. `skin:tabby`).
 fn radio_items(
-    app: &App,
+    app: &AppHandle,
     lang: Lang,
     group: &'static str,
     values: &[&'static str],
@@ -320,7 +359,7 @@ fn radio_items(
     let mut items = Vec::new();
     for value in values {
         // Menü metinleri i18n tablosunda `grup:değer` anahtarıyla durur.
-        let id: &'static str = Box::leak(format!("{group}:{value}").into_boxed_str());
+        let id = radio_id(group, value);
         let item = CheckMenuItem::with_id(app, id, lang.t(id), true, *value == current, None::<&str>)?;
         all.push(item.clone());
         items.push(item);
@@ -328,23 +367,28 @@ fn radio_items(
     Ok(items)
 }
 
-fn submenu(
-    app: &App,
-    title: &str,
-    items: &[&dyn IsMenuItem<Wry>],
-) -> tauri::Result<Submenu<Wry>> {
-    Submenu::with_items(app, title, true, items)
+/// `grup:değer` kimliğinin i18n tablosundaki sabit karşılığı.
+fn radio_id(group: &str, value: &str) -> &'static str {
+    const IDS: [&str; 17] = [
+        "skin:scottish", "skin:tabby", "skin:british",
+        "size:small", "size:medium", "size:large",
+        "desk:wood", "desk:light", "desk:gamer", "desk:pastel",
+        "acc:none", "acc:bowtie", "acc:glasses", "acc:headphones",
+        "lang:auto", "lang:tr", "lang:en",
+    ];
+    IDS.into_iter()
+        .find(|id| id.split_once(':') == Some((group, value)))
+        .expect("her seçenek değerinin IDS içinde bir kimliği olmalı")
 }
 
 fn as_refs(items: &[CheckMenuItem<Wry>]) -> Vec<&dyn IsMenuItem<Wry>> {
     items.iter().map(|item| item as _).collect()
 }
 
-/// Sistem tepsisi simgesi: pencere tıklamaları geçirdiği için bütün ayarlar
-/// ve çıkış buradadır.
-fn build_tray(app: &App, window: WebviewWindow) -> tauri::Result<()> {
+/// Menüyü geçerli dilde ve geçerli ayarlarla kurar.
+fn build_menu(app: &AppHandle) -> tauri::Result<(Menu<Wry>, TrayItems)> {
     let state = app.state::<AppState>();
-    let lang = state.lang;
+    let lang = state.lang();
     let t = |key: &'static str| lang.t(key);
     let settings = state.settings.lock().unwrap().clone();
 
@@ -352,6 +396,9 @@ fn build_tray(app: &App, window: WebviewWindow) -> tauri::Result<()> {
         CheckMenuItem::with_id(app, id, t(id), true, checked, None::<&str>)
     };
     let separator = || PredefinedMenuItem::separator(app);
+    let submenu = |title: &str, items: &[&dyn IsMenuItem<Wry>]| {
+        Submenu::with_items(app, title, true, items)
+    };
 
     // --- Tek seçimli gruplar ---
     let mut radios = Vec::new();
@@ -366,6 +413,14 @@ fn build_tray(app: &App, window: WebviewWindow) -> tauri::Result<()> {
         &settings.accessory,
         &mut radios,
     )?;
+    let languages = radio_items(
+        app,
+        lang,
+        "lang",
+        &settings::LANGUAGES,
+        &settings.language,
+        &mut radios,
+    )?;
 
     // --- Aç/kapa seçenekleri ---
     let seasonal_item = check("opt:seasonal", settings.seasonal)?;
@@ -374,8 +429,8 @@ fn build_tray(app: &App, window: WebviewWindow) -> tauri::Result<()> {
     let sound_item = check("opt:sound", settings.sound)?;
     let update_check_item = check("opt:update", settings.update_check)?;
     let autostart_item = check("autostart", app.autolaunch().is_enabled().unwrap_or(false))?;
-    let move_item = check("move", false)?;
-    let hide_item = check("hide", false)?;
+    let move_item = check("move", state.moving.load(Ordering::Relaxed))?;
+    let hide_item = check("hide", state.user_hidden.load(Ordering::Relaxed))?;
     let toggles = vec![
         seasonal_item.clone(),
         fullscreen_item.clone(),
@@ -387,23 +442,32 @@ fn build_tray(app: &App, window: WebviewWindow) -> tauri::Result<()> {
     // --- Düz satırlar ---
     let stats_text = state.stats.lock().unwrap().summary(lang);
     let stats_item = MenuItem::with_id(app, "stats", stats_text, false, None::<&str>)?;
-    let version_text = format!("Miyavsu {}", app.package_info().version);
-    let update_item = MenuItem::with_id(app, "update", version_text, false, None::<&str>)?;
+    // Sürüm satırı: yeni sürüm bulunduysa indirme bağlantısına döner.
+    let newer = state.newer_version.lock().unwrap().clone();
+    let update_item = match &newer {
+        Some(latest) => {
+            MenuItem::with_id(app, "update", update_text(lang, latest), true, None::<&str>)?
+        }
+        None => {
+            let text = format!("Miyavsu {}", app.package_info().version);
+            MenuItem::with_id(app, "update", text, false, None::<&str>)?
+        }
+    };
     let corner_item = MenuItem::with_id(app, "corner", t("corner"), true, None::<&str>)?;
     let about_item = MenuItem::with_id(app, "about", t("about"), true, None::<&str>)?;
     let quit_item = MenuItem::with_id(app, "quit", t("quit"), true, None::<&str>)?;
 
     // --- Alt menüler ---
-    let skin_menu = submenu(app, t("menu.cat"), &as_refs(&skins))?;
-    let size_menu = submenu(app, t("menu.size"), &as_refs(&sizes))?;
-    let desk_menu = submenu(app, t("menu.desk"), &as_refs(&desks))?;
+    let skin_menu = submenu(t("menu.cat"), &as_refs(&skins))?;
+    let size_menu = submenu(t("menu.size"), &as_refs(&sizes))?;
+    let desk_menu = submenu(t("menu.desk"), &as_refs(&desks))?;
     let mut accessory_refs = as_refs(&accessories);
     let accessory_separator = separator()?;
     accessory_refs.push(&accessory_separator);
     accessory_refs.push(&seasonal_item);
-    let accessory_menu = submenu(app, t("menu.accessory"), &accessory_refs)?;
+    let accessory_menu = submenu(t("menu.accessory"), &accessory_refs)?;
+    let language_menu = submenu(t("menu.language"), &as_refs(&languages))?;
     let settings_menu = submenu(
-        app,
         t("menu.settings"),
         &[
             &fullscreen_item,
@@ -411,6 +475,8 @@ fn build_tray(app: &App, window: WebviewWindow) -> tauri::Result<()> {
             &sound_item,
             &update_check_item,
             &autostart_item,
+            &separator()?,
+            &language_menu,
         ],
     )?;
 
@@ -435,125 +501,212 @@ fn build_tray(app: &App, window: WebviewWindow) -> tauri::Result<()> {
         ],
     )?;
 
-    *state.tray.lock().unwrap() = Some(TrayItems {
+    let items = TrayItems {
         stats: stats_item,
         update: update_item,
-    });
+        radios,
+        toggles,
+        move_item,
+        hide_item,
+        autostart_item,
+    };
+    Ok((menu, items))
+}
 
-    let mut tray = TrayIconBuilder::new()
+/// Menüyü baştan kurup tepsi simgesine takar (dil değişince çağrılır).
+fn rebuild_menu(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    match build_menu(app) {
+        Ok((menu, items)) => {
+            if let Some(tray) = app.tray_by_id(TRAY_ID) {
+                let _ = tray.set_menu(Some(menu));
+            }
+            *state.tray.lock().unwrap() = Some(items);
+        }
+        Err(err) => eprintln!("Menü yeniden kurulamadı: {err}"),
+    }
+}
+
+/// Sistem tepsisi simgesi: pencere tıklamaları geçirdiği için bütün ayarlar
+/// ve çıkış buradadır.
+fn build_tray(app: &AppHandle) -> tauri::Result<()> {
+    let state = app.state::<AppState>();
+    let (menu, items) = build_menu(app)?;
+    *state.tray.lock().unwrap() = Some(items);
+
+    let mut tray = TrayIconBuilder::with_id(TRAY_ID)
         .tooltip("Miyavsu")
         .menu(&menu)
-        .on_menu_event(move |app, event| {
-            let id = event.id().as_ref();
-            let state = app.state::<AppState>();
-
-            // Tek seçimli gruplar: `grup:değer`
-            if let Some((group, value)) = id.split_once(':') {
-                if group == "opt" {
-                    let Some(item) = toggles.iter().find(|item| item.id().as_ref() == id) else {
-                        return;
-                    };
-                    let checked = item.is_checked().unwrap_or(false);
-                    {
-                        let mut settings = state.settings.lock().unwrap();
-                        match value {
-                            "seasonal" => settings.seasonal = checked,
-                            "fullscreen" => settings.hide_fullscreen = checked,
-                            "break" => settings.break_reminder = checked,
-                            "sound" => settings.sound = checked,
-                            "update" => settings.update_check = checked,
-                            _ => return,
-                        }
-                        settings.save(app);
-                    }
-                    emit_settings(app);
-                    refresh_visibility(app);
-                    return;
-                }
-
-                // Yalnızca seçilen değer işaretli kalsın.
-                let prefix = format!("{group}:");
-                for item in radios.iter().filter(|item| item.id().as_ref().starts_with(&prefix)) {
-                    let _ = item.set_checked(item.id().as_ref() == id);
-                }
-                {
-                    let mut settings = state.settings.lock().unwrap();
-                    match group {
-                        "skin" => settings.skin = value.to_string(),
-                        "desk" => settings.desk = value.to_string(),
-                        "acc" => settings.accessory = value.to_string(),
-                        "size" => {
-                            let old_scale = settings.scale();
-                            settings.size = value.to_string();
-                            let moved = resize_window(&window, old_scale, settings.scale());
-                            // Elle yerleştirilmiş kedinin kayıtlı konumu da kaysın.
-                            if settings.position.is_some() {
-                                settings.position = moved.or(settings.position);
-                            }
-                        }
-                        _ => return,
-                    }
-                    settings.save(app);
-                }
-                emit_settings(app);
-                return;
-            }
-
-            match id {
-                "move" => {
-                    // İşaretliyken pencere tıklamaları yakalar ve sürüklenebilir;
-                    // işaret kaldırılınca yeni konum kaydedilir.
-                    let moving = move_item.is_checked().unwrap_or(false);
-                    state.moving.store(moving, Ordering::Relaxed);
-                    refresh_visibility(app);
-                    if !moving {
-                        save_position(app, &window);
-                    }
-                }
-                "corner" => {
-                    let mut settings = state.settings.lock().unwrap();
-                    settings.position = None;
-                    settings.save(app);
-                    place_bottom_right(&window, settings.scale());
-                }
-                "hide" => {
-                    let hidden = hide_item.is_checked().unwrap_or(false);
-                    state.user_hidden.store(hidden, Ordering::Relaxed);
-                    refresh_visibility(app);
-                }
-                "autostart" => {
-                    let wanted = autostart_item.is_checked().unwrap_or(false);
-                    let manager = app.autolaunch();
-                    let result = if wanted {
-                        manager.enable()
-                    } else {
-                        manager.disable()
-                    };
-                    if let Err(err) = result {
-                        eprintln!("Otomatik başlatma ayarı değiştirilemedi: {err}");
-                        // İşaret, gerçek durumu göstersin.
-                        let _ = autostart_item.set_checked(manager.is_enabled().unwrap_or(false));
-                    }
-                }
-                "update" => {
-                    if let Err(err) = app.opener().open_url(RELEASES_URL, None::<&str>) {
-                        eprintln!("İndirme sayfası açılamadı: {err}");
-                    }
-                }
-                "about" => show_about(app),
-                "quit" => {
-                    if state.moving.load(Ordering::Relaxed) {
-                        save_position(app, &window);
-                    }
-                    state.stats.lock().unwrap().save(app);
-                    app.exit(0);
-                }
-                _ => {}
-            }
-        });
+        .on_menu_event(|app, event| on_menu_event(app, event.id().as_ref()));
     if let Some(icon) = app.default_window_icon() {
         tray = tray.icon(icon.clone());
     }
     tray.build(app)?;
     Ok(())
+}
+
+/// Geliştirme yardımcısı: `MIYAVSU_TEST_MENU="lang:en,size:large"` ortam
+/// değişkeni verilirse, açılıştan birkaç saniye sonra bu menü satırlarına
+/// tıklanmış gibi davranır. Menüye tıklanamayan ortamlarda (ör. ekransız
+/// sınama) menü işleyicisini denemek içindir; yayın derlemesinde yoktur.
+#[cfg(debug_assertions)]
+fn run_test_menu_events(app: &AppHandle) {
+    let Ok(ids) = std::env::var("MIYAVSU_TEST_MENU") else {
+        return;
+    };
+    let app = app.clone();
+    thread::spawn(move || {
+        for id in ids.split(',').map(str::to_string) {
+            thread::sleep(std::time::Duration::from_secs(3));
+            let handle = app.clone();
+            let _ = app.run_on_main_thread(move || on_menu_event(&handle, &id));
+        }
+    });
+}
+
+/// Bir aç/kapa satırının şu anki işaret durumu.
+fn is_checked(item: &CheckMenuItem<Wry>) -> bool {
+    item.is_checked().unwrap_or(false)
+}
+
+fn on_menu_event(app: &AppHandle, id: &str) {
+    let state = app.state::<AppState>();
+    let Some(window) = app.get_webview_window("main") else {
+        return;
+    };
+
+    // `grup:değer` kimlikli satırlar: aç/kapa seçenekleri ve tek seçimli gruplar.
+    if let Some((group, value)) = id.split_once(':') {
+        if group == "opt" {
+            let toggle = tray_items(&state, |items| {
+                items.toggles.iter().find(|item| item.id().as_ref() == id).cloned()
+            });
+            let Some(Some(toggle)) = toggle else {
+                return;
+            };
+            let checked = is_checked(&toggle);
+            {
+                let mut settings = state.settings.lock().unwrap();
+                match value {
+                    "seasonal" => settings.seasonal = checked,
+                    "fullscreen" => settings.hide_fullscreen = checked,
+                    "break" => settings.break_reminder = checked,
+                    "sound" => settings.sound = checked,
+                    "update" => settings.update_check = checked,
+                    _ => return,
+                }
+                settings.save(app);
+            }
+            emit_settings(app);
+            refresh_visibility(app);
+            return;
+        }
+
+        // Yalnızca seçilen değer işaretli kalsın.
+        let prefix = format!("{group}:");
+        let radios = tray_items(&state, |items| items.radios.clone()).unwrap_or_default();
+        for item in radios.iter().filter(|item| item.id().as_ref().starts_with(&prefix)) {
+            let _ = item.set_checked(item.id().as_ref() == id);
+        }
+        let mut resize = None;
+        {
+            let mut settings = state.settings.lock().unwrap();
+            match group {
+                "skin" => settings.skin = value.to_string(),
+                "desk" => settings.desk = value.to_string(),
+                "acc" => settings.accessory = value.to_string(),
+                "lang" => settings.language = value.to_string(),
+                "size" => {
+                    resize = Some((settings.scale(), Settings::scale_of(value)));
+                    settings.size = value.to_string();
+                }
+                _ => return,
+            }
+            settings.save(app);
+        }
+        if let Some((old_scale, new_scale)) = resize {
+            // Pencere çağrıları kilit tutulmadan yapılır.
+            let moved = resize_window(&window, old_scale, new_scale);
+            let mut settings = state.settings.lock().unwrap();
+            // Elle yerleştirilmiş kedinin kayıtlı konumu da kaysın.
+            if settings.position.is_some() && moved.is_some() {
+                settings.position = moved;
+                settings.save(app);
+            }
+        }
+        if group == "lang" {
+            // Menü metinleri değiştiği için menü baştan kurulur.
+            rebuild_menu(app);
+        }
+        emit_settings(app);
+        return;
+    }
+
+    // Bu satırların işaret durumu menüden okunur.
+    let Some((move_item, hide_item, autostart_item)) = tray_items(&state, |items| {
+        (
+            items.move_item.clone(),
+            items.hide_item.clone(),
+            items.autostart_item.clone(),
+        )
+    }) else {
+        return;
+    };
+    let (moving, hidden, autostart) = (
+        is_checked(&move_item),
+        is_checked(&hide_item),
+        is_checked(&autostart_item),
+    );
+
+    match id {
+        "move" => {
+            // İşaretliyken pencere tıklamaları yakalar ve sürüklenebilir;
+            // işaret kaldırılınca yeni konum kaydedilir.
+            state.moving.store(moving, Ordering::Relaxed);
+            refresh_visibility(app);
+            if !moving {
+                save_position(app, &window);
+            }
+        }
+        "corner" => {
+            let scale = {
+                let mut settings = state.settings.lock().unwrap();
+                settings.position = None;
+                settings.save(app);
+                settings.scale()
+            };
+            place_bottom_right(&window, scale);
+        }
+        "hide" => {
+            state.user_hidden.store(hidden, Ordering::Relaxed);
+            refresh_visibility(app);
+        }
+        "autostart" => {
+            let manager = app.autolaunch();
+            let result = if autostart {
+                manager.enable()
+            } else {
+                manager.disable()
+            };
+            if let Err(err) = result {
+                eprintln!("Otomatik başlatma ayarı değiştirilemedi: {err}");
+                // İşaret, gerçek durumu göstersin.
+                let _ = autostart_item.set_checked(manager.is_enabled().unwrap_or(false));
+            }
+        }
+        "update" => {
+            if let Err(err) = app.opener().open_url(RELEASES_URL, None::<&str>) {
+                eprintln!("İndirme sayfası açılamadı: {err}");
+            }
+        }
+        "about" => show_about(app),
+        "quit" => {
+            if state.moving.load(Ordering::Relaxed) {
+                save_position(app, &window);
+            }
+            state.stats.lock().unwrap().save(app);
+            app.exit(0);
+        }
+        _ => {}
+    }
 }
