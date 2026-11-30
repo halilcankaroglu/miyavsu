@@ -109,7 +109,7 @@ Platform notları:
 - `src-tauri/src/settings.rs`, `stats.rs`, `i18n.rs`: ayarlar, günlük sayaç, menü metinleri (Türkçe/İngilizce)
 - `ui/`: kedinin çizimi (SVG) ve animasyonu. Süreler, olasılıklar ve mesaj metinleri `ui/cat.js` başındaki sabitlerdedir. `ui/index.html` tarayıcıda doğrudan açılırsa önizleme modunda çalışır (`?skin=tabby`, `?desk=gamer`, `?acc=glasses`, `?act=snack`, `?gag` gibi; tam liste `cat.js` sonunda).
 - `tools/intro/`: tanıtım videosunu üreten betikler
-- `tools/site/build.py`: web sitesini (`docs/index.html`, `docs/en/index.html`, site haritası) üretir. Metinleri bu dosyada değiştirip `python3 tools/site/build.py` çalıştır. Site miyavsu.com adresinde barındırılır; `docs/` klasörünün içeriği oraya yüklenir.
+- `tools/site/build.py`: web sitesini (`docs/index.html`, `docs/en/index.html`, site haritası) üretir. Metinleri bu dosyada değiştirip `python3 tools/site/build.py` çalıştır. Site miyavsu.com adresinde barındırılır: barındırmadaki Plesk bu depoyu çeker ve `docs/` klasörünü yayınlar, yani `git push` siteyi günceller.
 
 ### Tanıtım videosunu yeniden üretme
 

@@ -8,8 +8,9 @@ Metinleri değiştirmek için aşağıdaki PAGES sözlüğünü düzenleyip beti
 
     python3 tools/site/build.py
 
-Sonra `docs/` klasörünün içindekileri (intro.gif ve .nojekyll hariç; onlar
-yalnızca GitHub içindir) barındırma hesabındaki sitenin kök klasörüne yükle.
+Yayınlama: barındırmadaki Plesk, GitHub deposunu kendisi çeker ve alan adının
+belge kök dizini deponun `docs` klasörüdür. Yani bu betiği çalıştırdıktan sonra
+değişiklikleri `git push` ile göndermek siteyi günceller.
 
 Site başka bir adrese taşınırsa yalnızca BASE değerini değiştirmek yeterlidir.
 """
