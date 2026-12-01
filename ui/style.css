@@ -90,6 +90,16 @@ html, body {
 .lid { fill: var(--fur); }
 .eyes-happy .blush { opacity: .85; }
 
+/* Kız kediler: kirpikler ve daha pembe yanaklar */
+.lash { stroke: #2b1a10; stroke-width: 2; stroke-linecap: round; fill: none; display: none; }
+.gender-female #lashes-open { display: inline; }
+.gender-female.eyes-shut #lashes-open, .gender-female.eyes-happy #lashes-open,
+.gender-female.lids #lashes-open { display: none; }
+.gender-female.lids #lashes-lids { display: inline; }
+.gender-female.eyes-shut #lashes-shut, .gender-female.eyes-happy #lashes-shut { display: inline; }
+.gender-female.eyes-happy #lashes-shut { transform: translateY(3px); }
+.gender-female .blush { opacity: .72; }
+
 /* Esneme */
 .yawn-mouth { fill: #8a3040; stroke: var(--ink); stroke-width: 1.5; }
 .yawn-tongue { fill: #ff7a9c; }
@@ -121,18 +131,38 @@ html, body {
 /* ---- Aksesuarlar ---- */
 .acc, .season { display: none; }
 .acc-bowtie .acc.acc-bowtie, .acc-glasses .acc.acc-glasses, .acc-headphones .acc.acc-headphones,
+.acc-braids .acc.acc-braids, .acc-sidebraid .acc.acc-sidebraid, .acc-cap .acc.acc-cap,
 .season-winter .season.season-winter, .season-summer .season.season-summer { display: inline; }
 .bow { fill: #3b82f6; stroke: #2563eb; stroke-width: 1.2; stroke-linejoin: round; }
 .bow-knot { fill: #1d4ed8; }
 .lens { fill: rgba(255, 255, 255, .14); stroke: #3a2d25; stroke-width: 2.6; }
 .frame { stroke: #3a2d25; stroke-width: 2.6; stroke-linecap: round; fill: none; }
+.hair { fill: #f7d163; stroke: #d7a730; stroke-width: 1.5; stroke-linejoin: round; }
+.hair-line { stroke: #d7a730; stroke-width: 1.6; stroke-linecap: round; fill: none; }
+.ribbon { fill: #f48fb1; stroke: #d96a92; stroke-width: 1.2; stroke-linejoin: round; }
+.ribbon-knot { fill: #e97aa3; stroke: #d96a92; stroke-width: 1; }
+/* Ters beyzbol şapkası */
+.cap { fill: #2f5fb3; stroke: #1f4487; stroke-width: 1.5; stroke-linejoin: round; }
+.cap-brim { fill: #264f99; stroke: #1f4487; stroke-width: 1.5; stroke-linejoin: round; }
+.cap-seam { stroke: #1f4487; stroke-width: 1.5; stroke-linecap: round; fill: none; }
+.cap-hole { fill: var(--fur); stroke: #1f4487; stroke-width: 1.5; stroke-linejoin: round; }
+.cap-strap { stroke: #1f4487; stroke-width: 5; stroke-linecap: round; fill: none; }
+.cap-dots { stroke: #dfe9f3; stroke-width: 2; stroke-linecap: round; }
+.cap-button { fill: #1f4487; }
+.skin-british .acc-cap { transform: scaleX(1.08); transform-origin: 160px 40px; }
+/* Şapka takılıyken mevsimlik bere/gözlük görünmez (üst üste binmesin). */
+.acc-cap .season { display: none !important; }
+.skin-british .braid-l { transform: translateX(-6px); }
+.skin-british .braid-r { transform: translateX(6px); }
 .phone-band { stroke: #2f3340; stroke-width: 7; stroke-linecap: round; fill: none; }
 .phone-cup { fill: #e5484d; stroke: #2f3340; stroke-width: 2; }
 .skin-british .cup-l { transform: translateX(-6px); }
 .skin-british .cup-r { transform: translateX(6px); }
 .beanie { fill: #e5484d; stroke: #b9383c; stroke-width: 1.2; }
-.beanie-brim { stroke: #fff; stroke-width: 12; stroke-linecap: round; fill: none; }
-.beanie-pom { fill: #fff; stroke: #e2e2e2; stroke-width: 1; }
+.beanie-rib { stroke: #b9383c; stroke-width: 1.8; stroke-linecap: round; fill: none; }
+.fluff { fill: #fff; stroke: #dcd6ce; stroke-width: 1.4; }
+.fluff-fill { fill: #fff; }
+.fluff-fill-line { stroke: #fff; stroke-width: 15; stroke-linecap: round; fill: none; }
 .shade { fill: #2b2f3a; stroke: #14161d; stroke-width: 1.5; }
 .shade-bridge { stroke: #14161d; stroke-width: 3; }
 .shade-glint { stroke: #fff; stroke-width: 2; stroke-linecap: round; opacity: .45; }

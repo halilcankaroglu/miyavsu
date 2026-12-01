@@ -19,7 +19,7 @@ use tauri::{
     menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu},
     tray::TrayIconBuilder,
     AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, State, WebviewUrl, WebviewWindow,
-    WebviewWindowBuilder, Wry,
+    WebviewWindowBuilder, WindowEvent, Wry,
 };
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 use tauri_plugin_opener::OpenerExt;
@@ -51,8 +51,12 @@ pub struct AppState {
     pub user_hidden: AtomicBool,
     /// Başka bir uygulama tam ekranda çalışıyor.
     pub fullscreen: AtomicBool,
-    /// "Kediyi taşı" açık: pencere tıklamaları yakalıyor.
+    /// "Kediyi taşı" açık: pencerenin tamamı tıklamaları yakalıyor.
     pub moving: AtomicBool,
+    /// İmleç kedinin üstünde: kedi tıklanabilir (sağ tık menü, sol tık sürükleme).
+    pub hover: AtomicBool,
+    /// Kedi sürüklenip taşındı; yeni konum henüz diske yazılmadı.
+    pub position_dirty: AtomicBool,
     /// Arayüze en son bildirilen görünürlük.
     pub visible: AtomicBool,
     /// GitHub'da bulunan daha yeni sürüm (varsa).
@@ -79,6 +83,8 @@ pub fn tray_items<T>(state: &AppState, pick: impl FnOnce(&TrayItems) -> T) -> Op
 }
 
 pub struct TrayItems {
+    /// Menünün kendisi: tepsi simgesinde ve kediye sağ tıklanınca gösterilir.
+    menu: Menu<Wry>,
     pub stats: MenuItem<Wry>,
     pub update: MenuItem<Wry>,
     /// Tek seçimli grupların satırları (`grup:değer` kimlikli).
@@ -136,7 +142,8 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
             get_settings,
-            report_latest_version
+            report_latest_version,
+            show_menu
         ])
         .setup(|app| {
             // macOS: Dock'ta simge gösterme, yalnızca menü çubuğunda dur.
@@ -151,6 +158,8 @@ fn main() {
                 user_hidden: AtomicBool::new(false),
                 fullscreen: AtomicBool::new(false),
                 moving: AtomicBool::new(false),
+                hover: AtomicBool::new(false),
+                position_dirty: AtomicBool::new(false),
                 visible: AtomicBool::new(true),
                 newer_version: Mutex::new(None),
                 tray: Mutex::new(None),
@@ -167,6 +176,7 @@ fn main() {
                 BASE_SIZE.1 * settings.scale(),
             ));
             restore_position(&window, &settings);
+            remember_position_when_dragged(handle, &window);
 
             enable_autostart_on_first_run(handle);
             build_tray(handle)?;
@@ -204,6 +214,24 @@ fn report_latest_version(app: AppHandle, state: State<AppState>, tag: String) {
 
 fn update_text(lang: Lang, latest: &semver::Version) -> String {
     format!("{} v{latest}", lang.t("update.available"))
+}
+
+/// Kediye sağ tıklanınca arayüz bunu çağırır: tepsi menüsünün aynısı imlecin
+/// olduğu yerde açılır.
+#[tauri::command]
+fn show_menu(app: AppHandle, window: WebviewWindow, state: State<AppState>) {
+    let Some(menu) = tray_items(&state, |items| items.menu.clone()) else {
+        return;
+    };
+    // Menü açıkken çağrı beklemesin diye iş ana iş parçacığının kuyruğuna
+    // ayrı bir iş parçacığından bırakılır.
+    thread::spawn(move || {
+        let _ = app.run_on_main_thread(move || {
+            if let Err(err) = window.popup_menu(&menu) {
+                eprintln!("Menü açılamadı: {err}");
+            }
+        });
+    });
 }
 
 /// İlk çalıştırmada otomatik başlatmayı açar. Kullanıcı sonradan menüden
@@ -295,11 +323,35 @@ fn save_position(app: &AppHandle, window: &WebviewWindow) {
     settings.save(app);
 }
 
-/// Kedinin görünüp görünmeyeceğini hesaplar ve değiştiyse arayüze bildirir.
+/// Kedi fareyle sürüklenince yeni konumu hatırlar.
+///
+/// Yalnızca kullanıcının taşıması sayılır (imleç kedinin üstündeyken ya da
+/// "Kediyi taşı" açıkken); açılıştaki ve menüden yapılan yerleştirmeler
+/// sayılmaz. Konum burada yalnızca belleğe yazılır; diske `input` iş
+/// parçacığı birkaç saniyede bir yazar (sürüklerken her adımda değil).
+fn remember_position_when_dragged(app: &AppHandle, window: &WebviewWindow) {
+    let app = app.clone();
+    window.on_window_event(move |event| {
+        let WindowEvent::Moved(position) = event else {
+            return;
+        };
+        let state = app.state::<AppState>();
+        let by_user =
+            state.hover.load(Ordering::Relaxed) || state.moving.load(Ordering::Relaxed);
+        if by_user {
+            state.settings.lock().unwrap().position = Some((position.x, position.y));
+            state.position_dirty.store(true, Ordering::Relaxed);
+        }
+    });
+}
+
+/// Kedinin görünüp görünmeyeceğini ve tıklamaları yakalayıp yakalamayacağını
+/// hesaplar; görünürlük değiştiyse arayüze bildirir.
 ///
 /// Gizlemek için pencere kapatılmaz; arayüz çizimi durdurur. Böylece kedi
-/// geri gelirken çalışılan uygulamanın odağını çalmaz. Gizliyken pencere her
-/// zaman tıklamaları geçirir.
+/// geri gelirken çalışılan uygulamanın odağını çalmaz. Pencere yalnızca imleç
+/// kedinin üstündeyken (ya da "Kediyi taşı" açıkken) tıklamaları yakalar;
+/// bunun dışında ve gizliyken tıklamalar alttaki pencereye geçer.
 pub fn refresh_visibility(app: &AppHandle) {
     let state = app.state::<AppState>();
     let hide_in_fullscreen = state.settings.lock().unwrap().hide_fullscreen;
@@ -310,7 +362,8 @@ pub fn refresh_visibility(app: &AppHandle) {
         let _ = app.emit("cat-visible", visible);
     }
     if let Some(window) = app.get_webview_window("main") {
-        let catch_clicks = visible && state.moving.load(Ordering::Relaxed);
+        let catch_clicks = visible
+            && (state.moving.load(Ordering::Relaxed) || state.hover.load(Ordering::Relaxed));
         let _ = window.set_ignore_cursor_events(!catch_clicks);
     }
 }
@@ -369,11 +422,12 @@ fn radio_items(
 
 /// `grup:değer` kimliğinin i18n tablosundaki sabit karşılığı.
 fn radio_id(group: &str, value: &str) -> &'static str {
-    const IDS: [&str; 17] = [
+    const IDS: [&str; 22] = [
         "skin:scottish", "skin:tabby", "skin:british",
+        "gender:male", "gender:female",
         "size:small", "size:medium", "size:large",
         "desk:wood", "desk:light", "desk:gamer", "desk:pastel",
-        "acc:none", "acc:bowtie", "acc:glasses", "acc:headphones",
+        "acc:none", "acc:bowtie", "acc:glasses", "acc:headphones", "acc:braids", "acc:sidebraid", "acc:cap",
         "lang:auto", "lang:tr", "lang:en",
     ];
     IDS.into_iter()
@@ -403,13 +457,22 @@ fn build_menu(app: &AppHandle) -> tauri::Result<(Menu<Wry>, TrayItems)> {
     // --- Tek seçimli gruplar ---
     let mut radios = Vec::new();
     let skins = radio_items(app, lang, "skin", &settings::SKINS, &settings.skin, &mut radios)?;
+    let genders = radio_items(
+        app,
+        lang,
+        "gender",
+        &settings::GENDERS,
+        &settings.gender,
+        &mut radios,
+    )?;
     let sizes = radio_items(app, lang, "size", &settings::SIZES, &settings.size, &mut radios)?;
     let desks = radio_items(app, lang, "desk", &settings::DESKS, &settings.desk, &mut radios)?;
+    // Yalnızca seçili cinsiyete uygun aksesuarlar listelenir.
     let accessories = radio_items(
         app,
         lang,
         "acc",
-        &settings::ACCESSORIES,
+        &settings::accessories_for(&settings.gender),
         &settings.accessory,
         &mut radios,
     )?;
@@ -458,7 +521,12 @@ fn build_menu(app: &AppHandle) -> tauri::Result<(Menu<Wry>, TrayItems)> {
     let quit_item = MenuItem::with_id(app, "quit", t("quit"), true, None::<&str>)?;
 
     // --- Alt menüler ---
-    let skin_menu = submenu(t("menu.cat"), &as_refs(&skins))?;
+    // Kedi menüsü: üç kedi, altında erkek/kız seçimi.
+    let mut skin_refs = as_refs(&skins);
+    let skin_separator = separator()?;
+    skin_refs.push(&skin_separator);
+    skin_refs.extend(as_refs(&genders));
+    let skin_menu = submenu(t("menu.cat"), &skin_refs)?;
     let size_menu = submenu(t("menu.size"), &as_refs(&sizes))?;
     let desk_menu = submenu(t("menu.desk"), &as_refs(&desks))?;
     let mut accessory_refs = as_refs(&accessories);
@@ -502,6 +570,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<(Menu<Wry>, TrayItems)> {
     )?;
 
     let items = TrayItems {
+        menu: menu.clone(),
         stats: stats_item,
         update: update_item,
         radios,
@@ -613,6 +682,13 @@ fn on_menu_event(app: &AppHandle, id: &str) {
             let mut settings = state.settings.lock().unwrap();
             match group {
                 "skin" => settings.skin = value.to_string(),
+                "gender" => {
+                    settings.gender = value.to_string();
+                    // Takılı aksesuar yeni cinsiyete uygun değilse çıkarılır.
+                    if !settings::accessory_allowed(&settings.gender, &settings.accessory) {
+                        settings.accessory = "none".to_string();
+                    }
+                }
                 "desk" => settings.desk = value.to_string(),
                 "acc" => settings.accessory = value.to_string(),
                 "lang" => settings.language = value.to_string(),
@@ -634,8 +710,9 @@ fn on_menu_event(app: &AppHandle, id: &str) {
                 settings.save(app);
             }
         }
-        if group == "lang" {
-            // Menü metinleri değiştiği için menü baştan kurulur.
+        if group == "lang" || group == "gender" {
+            // Dil değişince metinler, cinsiyet değişince aksesuar listesi
+            // değiştiği için menü baştan kurulur.
             rebuild_menu(app);
         }
         emit_settings(app);

@@ -90,6 +90,10 @@
     <g class="breathe">
     <!-- Kafa: konumu ve eğimi cat.js tarafından ayarlanır -->
     <g id="head">
+      <!-- Ters şapkanın siperliği (erkek): kafanın ve kulakların arkasında kalır -->
+      <g class="acc acc-cap">
+        <path class="cap-brim" d="M198 41 Q220 33 237 42 Q242 51 235 57 Q218 61 202 57 Z" />
+      </g>
       <!-- Sarı tekir: dik, ucu hafif yuvarlak kulaklar -->
       <g class="only-tabby">
         <g class="ear ear-l">
@@ -158,6 +162,10 @@
       <path id="eyes-closed" class="line" d="M115 101 q11 8 22 0 M183 101 q11 8 22 0" />
       <!-- Sevilirken: yukarı kıvrık mutlu gözler -->
       <path id="eyes-happy" class="line" d="M115 104 q11 -10 22 0 M183 104 q11 -10 22 0" />
+      <!-- Kız kedilerde kirpikler: göz açıkken, yarı kapalıyken ve kapalıyken ayrı çizilir -->
+      <path id="lashes-open" class="lash" d="M117.2 92.6 L111.6 88.4 M115.3 96.6 L109 94.6 M120.6 89.6 L117 83.8 M202.8 92.6 L208.4 88.4 M204.7 96.6 L211 94.6 M199.4 89.6 L203 83.8" />
+      <path id="lashes-lids" class="lash" d="M113.5 98 l-6 -2.5 M114.5 98 l-4.5 -5.5 M206.5 98 l6 -2.5 M205.5 98 l4.5 -5.5" />
+      <path id="lashes-shut" class="lash" d="M115 101 l-5.5 2 M116.2 102.6 l-4.5 4 M205 101 l5.5 2 M203.8 102.6 l4.5 4" />
 
       <!-- Yanaklar, bıyıklar, burun, ağız, dil -->
       <ellipse class="blush" cx="107" cy="115" rx="10" ry="5.5" />
@@ -187,6 +195,94 @@
         <circle class="lens" cx="194" cy="100" r="15.5" />
         <path class="frame" d="M141.5 99 q18.5 -7 37 0 M110.5 98 l-15 -6 M209.5 98 l15 -6" />
       </g>
+      <!-- İki örgü (kız): ortadan ayrık kâkül, yanlardan inen iki örgü, uçlarda fiyonk -->
+      <g class="acc acc-braids">
+        <path class="hair" d="M108 62 Q94 70 90 88 L100 90 Q103 74 116 64 Z" />
+        <path class="hair" d="M212 62 Q226 70 230 88 L220 90 Q217 74 204 64 Z" />
+        <g class="braid braid-l">
+          <path class="hair" transform="translate(90.5 150.0) rotate(6) scale(1)" d="M-4.5 0 Q-6 9 0 15 Q6 9 4.5 0 Z" />
+          <ellipse class="hair" cx="95.3" cy="86.7" rx="7.2" ry="4.6" transform="rotate(-25.8 95.3 86.7)" />
+          <ellipse class="hair" cx="88.7" cy="85.3" rx="7.2" ry="4.6" transform="rotate(50.2 88.7 85.3)" />
+          <ellipse class="hair" cx="86.5" cy="96.0" rx="6.9" ry="4.4" transform="rotate(48.3 86.5 96.0)" />
+          <ellipse class="hair" cx="92.9" cy="97.1" rx="6.9" ry="4.4" transform="rotate(-27.7 92.9 97.1)" />
+          <ellipse class="hair" cx="91.4" cy="107.2" rx="6.7" ry="4.3" transform="rotate(-31.8 91.4 107.2)" />
+          <ellipse class="hair" cx="85.1" cy="106.5" rx="6.7" ry="4.3" transform="rotate(44.2 85.1 106.5)" />
+          <ellipse class="hair" cx="84.5" cy="116.9" rx="6.4" ry="4.1" transform="rotate(39.9 84.5 116.9)" />
+          <ellipse class="hair" cx="90.5" cy="117.1" rx="6.4" ry="4.1" transform="rotate(-36.1 90.5 117.1)" />
+          <ellipse class="hair" cx="90.5" cy="126.8" rx="6.1" ry="3.9" transform="rotate(-40.6 90.5 126.8)" />
+          <ellipse class="hair" cx="84.7" cy="127.0" rx="6.1" ry="3.9" transform="rotate(35.4 84.7 127.0)" />
+          <ellipse class="hair" cx="85.6" cy="136.9" rx="5.9" ry="3.8" transform="rotate(30.7 85.6 136.9)" />
+          <ellipse class="hair" cx="91.1" cy="136.2" rx="5.9" ry="3.8" transform="rotate(-45.3 91.1 136.2)" />
+          <ellipse class="hair" cx="92.6" cy="145.6" rx="5.6" ry="3.6" transform="rotate(-47.7 92.6 145.6)" />
+          <ellipse class="hair" cx="87.4" cy="146.4" rx="5.6" ry="3.6" transform="rotate(28.3 87.4 146.4)" />
+          <g transform="translate(90.3 150.0) rotate(0) scale(0.8)">
+            <path class="ribbon" d="M0 0 L-9 -5.5 Q-11 0 -9 5.5 Z M0 0 L9 -5.5 Q11 0 9 5.5 Z" />
+            <circle class="ribbon-knot" r="2.8" />
+          </g>
+        </g>
+        <g class="braid braid-r">
+          <path class="hair" transform="translate(229.5 150.0) rotate(-6) scale(1)" d="M-4.5 0 Q-6 9 0 15 Q6 9 4.5 0 Z" />
+          <ellipse class="hair" cx="224.7" cy="86.7" rx="7.2" ry="4.6" transform="rotate(25.8 224.7 86.7)" />
+          <ellipse class="hair" cx="231.3" cy="85.3" rx="7.2" ry="4.6" transform="rotate(-50.2 231.3 85.3)" />
+          <ellipse class="hair" cx="233.5" cy="96.0" rx="6.9" ry="4.4" transform="rotate(-48.3 233.5 96.0)" />
+          <ellipse class="hair" cx="227.1" cy="97.1" rx="6.9" ry="4.4" transform="rotate(27.7 227.1 97.1)" />
+          <ellipse class="hair" cx="228.6" cy="107.2" rx="6.7" ry="4.3" transform="rotate(31.8 228.6 107.2)" />
+          <ellipse class="hair" cx="234.9" cy="106.5" rx="6.7" ry="4.3" transform="rotate(-44.2 234.9 106.5)" />
+          <ellipse class="hair" cx="235.5" cy="116.9" rx="6.4" ry="4.1" transform="rotate(-39.9 235.5 116.9)" />
+          <ellipse class="hair" cx="229.5" cy="117.1" rx="6.4" ry="4.1" transform="rotate(36.1 229.5 117.1)" />
+          <ellipse class="hair" cx="229.5" cy="126.8" rx="6.1" ry="3.9" transform="rotate(40.6 229.5 126.8)" />
+          <ellipse class="hair" cx="235.3" cy="127.0" rx="6.1" ry="3.9" transform="rotate(-35.4 235.3 127.0)" />
+          <ellipse class="hair" cx="234.4" cy="136.9" rx="5.9" ry="3.8" transform="rotate(-30.7 234.4 136.9)" />
+          <ellipse class="hair" cx="228.9" cy="136.2" rx="5.9" ry="3.8" transform="rotate(45.3 228.9 136.2)" />
+          <ellipse class="hair" cx="227.4" cy="145.6" rx="5.6" ry="3.6" transform="rotate(47.7 227.4 145.6)" />
+          <ellipse class="hair" cx="232.6" cy="146.4" rx="5.6" ry="3.6" transform="rotate(-28.3 232.6 146.4)" />
+          <g transform="translate(229.7 150.0) rotate(0) scale(0.8)">
+            <path class="ribbon" d="M0 0 L-9 -5.5 Q-11 0 -9 5.5 Z M0 0 L9 -5.5 Q11 0 9 5.5 Z" />
+            <circle class="ribbon-knot" r="2.8" />
+          </g>
+        </g>
+        <path class="hair" d="M160 33 Q124 32 106 68 Q118 64 130 54 Q146 44 160 47 Q174 44 190 54 Q202 64 214 68 Q196 32 160 33 Z" />
+        <path class="hair-line" d="M160 34 v12 M140 40 q-10 6 -18 16 M180 40 q10 6 18 16" />
+      </g>
+      <!-- Yan örgü (kız): yana taranmış kâkül, omuzdan öne inen tek kalın örgü -->
+      <g class="acc acc-sidebraid">
+        <path class="hair" d="M108 62 Q96 70 94 84 L102 85 Q105 73 116 64 Z" />
+        <path class="hair" d="M212 62 Q226 70 231 86 L219 88 Q217 74 204 64 Z" />
+        <g class="braid braid-r">
+          <path class="hair" transform="translate(221.0 153.0) rotate(14) scale(1.05)" d="M-4.5 0 Q-6 9 0 15 Q6 9 4.5 0 Z" />
+          <ellipse class="hair" cx="220.1" cy="85.7" rx="9.5" ry="6.0" transform="rotate(15.1 220.1 85.7)" />
+          <ellipse class="hair" cx="227.9" cy="82.3" rx="9.5" ry="6.0" transform="rotate(-60.9 227.9 82.3)" />
+          <ellipse class="hair" cx="231.7" cy="91.9" rx="9.1" ry="5.7" transform="rotate(-57.0 231.7 91.9)" />
+          <ellipse class="hair" cx="224.0" cy="94.5" rx="9.1" ry="5.7" transform="rotate(19.0 224.0 94.5)" />
+          <ellipse class="hair" cx="226.6" cy="103.2" rx="8.6" ry="5.5" transform="rotate(27.1 226.6 103.2)" />
+          <ellipse class="hair" cx="234.2" cy="101.7" rx="8.6" ry="5.5" transform="rotate(-48.9 234.2 101.7)" />
+          <ellipse class="hair" cx="235.1" cy="111.6" rx="8.2" ry="5.2" transform="rotate(-40.5 235.1 111.6)" />
+          <ellipse class="hair" cx="227.8" cy="112.0" rx="8.2" ry="5.2" transform="rotate(35.5 227.8 112.0)" />
+          <ellipse class="hair" cx="227.7" cy="120.9" rx="7.8" ry="4.9" transform="rotate(43.9 227.7 120.9)" />
+          <ellipse class="hair" cx="234.6" cy="121.6" rx="7.8" ry="4.9" transform="rotate(-32.1 234.6 121.6)" />
+          <ellipse class="hair" cx="232.7" cy="131.5" rx="7.3" ry="4.6" transform="rotate(-24.1 232.7 131.5)" />
+          <ellipse class="hair" cx="226.3" cy="129.9" rx="7.3" ry="4.6" transform="rotate(51.9 226.3 129.9)" />
+          <ellipse class="hair" cx="223.6" cy="139.2" rx="6.9" ry="4.4" transform="rotate(59.3 223.6 139.2)" />
+          <ellipse class="hair" cx="229.3" cy="141.4" rx="6.9" ry="4.4" transform="rotate(-16.7 229.3 141.4)" />
+          <ellipse class="hair" cx="224.6" cy="151.2" rx="6.5" ry="4.1" transform="rotate(-13.3 224.6 151.2)" />
+          <ellipse class="hair" cx="219.4" cy="148.8" rx="6.5" ry="4.1" transform="rotate(62.7 219.4 148.8)" />
+          <g transform="translate(221.5 153.0) rotate(10) scale(0.95)">
+            <path class="ribbon" d="M0 0 L-9 -5.5 Q-11 0 -9 5.5 Z M0 0 L9 -5.5 Q11 0 9 5.5 Z" />
+            <circle class="ribbon-knot" r="2.8" />
+          </g>
+        </g>
+        <path class="hair" d="M160 33 Q120 30 104 70 Q124 66 146 50 Q170 40 196 52 Q206 58 214 68 Q198 32 160 33 Z" />
+        <path class="hair-line" d="M150 38 q-18 8 -30 24 M176 40 q14 6 24 18" />
+      </g>
+      <g class="acc acc-cap">
+        <!-- Ters takılmış beyzbol şapkası: önde ayar açıklığı ve bandı, siperlik arkada -->
+        <path class="cap" d="M106 60 C 106 3, 214 3, 214 60 Q160 34 106 60 Z" />
+        <path class="cap-seam" d="M160 18 V35 M133 21 Q127 36 123 51 M187 21 Q193 36 197 51" />
+        <path class="cap-hole" d="M146 47.5 A14 13.5 0 0 1 174 47.5 Q160 45.5 146 47.5 Z" />
+        <path class="cap-strap" d="M146 46.5 Q160 44 174 46.5" />
+        <path class="cap-dots" d="M153 45.2 h.01 M160 44.8 h.01 M167 45.2 h.01" />
+        <circle class="cap-button" cx="160" cy="17" r="4.2" />
+      </g>
       <g class="acc acc-headphones">
         <path class="phone-band" d="M90 90 C 90 18, 230 18, 230 90" />
         <rect class="phone-cup cup-l" x="79" y="76" width="19" height="36" rx="8.5" />
@@ -194,10 +290,31 @@
       </g>
 
       <!-- Mevsimlik sürprizler -->
+      <!-- Kış şapkası: alna inen kabarık beyaz bant, ucu yana devrilmiş külah, uçta ponpon -->
       <g class="season season-winter">
-        <path class="beanie" d="M108 56 C 112 2, 208 2, 212 56 Q160 28 108 56 Z" />
-        <path class="beanie-brim" d="M107 57 Q160 28 213 57" />
-        <circle class="beanie-pom" cx="160" cy="13" r="9.5" />
+        <path class="beanie" d="M92 76 C 90 20, 150 -6, 196 6 Q232 14 240 52 Q226 34 210 36 Q226 56 228 76 Q160 38 92 76 Z" />
+        <path class="beanie-rib" d="M196 8 Q214 18 210 36" />
+        <circle class="fluff" cx="93.0" cy="77.0" r="9.5" />
+        <circle class="fluff" cx="104.2" cy="70.9" r="9.5" />
+        <circle class="fluff" cx="115.3" cy="65.9" r="9.5" />
+        <circle class="fluff" cx="126.5" cy="62.0" r="9.5" />
+        <circle class="fluff" cx="137.7" cy="59.2" r="9.5" />
+        <circle class="fluff" cx="148.8" cy="57.6" r="9.5" />
+        <circle class="fluff" cx="160.0" cy="57.0" r="9.5" />
+        <circle class="fluff" cx="171.2" cy="57.6" r="9.5" />
+        <circle class="fluff" cx="182.3" cy="59.2" r="9.5" />
+        <circle class="fluff" cx="193.5" cy="62.0" r="9.5" />
+        <circle class="fluff" cx="204.7" cy="65.9" r="9.5" />
+        <circle class="fluff" cx="215.8" cy="70.9" r="9.5" />
+        <circle class="fluff" cx="227.0" cy="77.0" r="9.5" />
+        <path class="fluff-fill-line" d="M93 77 Q160 37 227 77" />
+        <circle class="fluff" cx="246.1" cy="56.0" r="6.8" />
+        <circle class="fluff" cx="243.0" cy="61.2" r="6.8" />
+        <circle class="fluff" cx="237.0" cy="61.2" r="6.8" />
+        <circle class="fluff" cx="233.9" cy="56.0" r="6.8" />
+        <circle class="fluff" cx="237.0" cy="50.8" r="6.8" />
+        <circle class="fluff" cx="243.0" cy="50.8" r="6.8" />
+        <circle class="fluff-fill" cx="240" cy="56" r="8.8" />
       </g>
       <g class="season season-summer">
         <rect class="shade" x="127" y="48" width="29" height="17" rx="7.5" />

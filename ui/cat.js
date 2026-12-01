@@ -7,7 +7,7 @@
 //                  cx, cy: imlecin kedi penceresine göre konumu (0..1 pencerenin
 //                          içi; dışarıda negatif ya da 1'den büyük, yoksa null)
 //   "cat-settings" { skin, desk, accessory, seasonal, sound, breakReminder,
-//                    updateCheck, lang, visible, ... }
+//                    updateCheck, lang, visible, gender, ... }
 //   "cat-visible"  true | false
 
 const svg = document.getElementById("cat");
@@ -195,17 +195,20 @@ const keyEls = [];
 // Ayarlar
 // ---------------------------------------------------------------------------
 const settings = {
-  skin: "scottish", desk: "wood", accessory: "none", seasonal: true, sound: false,
+  skin: "scottish", gender: "male", desk: "wood", accessory: "none", seasonal: true, sound: false,
   breakReminder: true, updateCheck: true, lang: "tr", visible: true,
 };
 const SKINS = ["tabby", "scottish", "british"];
 const DESKS = ["wood", "light", "gamer", "pastel"];
-const ACCESSORIES = ["none", "bowtie", "glasses", "headphones"];
+// "braids" ve "sidebraid" yalnızca kızlarda, "cap" yalnızca erkeklerde seçilebilir
+// (kural Rust tarafında, settings.rs içinde uygulanır).
+const ACCESSORIES = ["none", "bowtie", "glasses", "headphones", "braids", "sidebraid", "cap"];
+const GENDERS = ["male", "female"]; // kızlarda kirpik ve daha pembe yanaklar
 
-/** Mevsimlik süs: yılbaşı döneminde bere, temmuz-ağustosta güneş gözlüğü. */
+/** Mevsimlik süs: 15 Kasım - 15 Ocak arası bere, temmuz-ağustosta güneş gözlüğü. */
 function season(date) {
   const month = date.getMonth() + 1, day = date.getDate();
-  if ((month === 12 && day >= 15) || (month === 1 && day <= 5)) return "winter";
+  if ((month === 11 && day >= 15) || month === 12 || (month === 1 && day <= 15)) return "winter";
   if (month === 7 || month === 8) return "summer";
   return null;
 }
@@ -220,6 +223,7 @@ const text = () => TEXT[settings.lang] ?? TEXT.en;
 function applySettings(next) {
   Object.assign(settings, next);
   setOneClass("skin-", SKINS, settings.skin);
+  setOneClass("gender-", GENDERS, settings.gender);
   setOneClass("desk-", DESKS, settings.desk);
   setOneClass("acc-", ACCESSORIES, settings.accessory);
   setOneClass("season-", ["winter", "summer"], settings.seasonal ? season(clock()) : null);
@@ -1081,6 +1085,20 @@ if (window.__TAURI__) {
   event.listen("cat-visible", (e) => applySettings({ visible: e.payload }));
   // Uygulama açıkken simgesine tekrar tıklanınca kedi gerinerek selam verir.
   event.listen("cat-poke", () => startAct("stretch", performance.now()));
+
+  // İmleç kedinin üstündeyken pencere tıklamaları yakalar (bkz. input.rs):
+  // sağ tık ayar menüsünü açar, sol tuşla basıp sürükleyince kedi taşınır
+  // (sürükleme index.html'deki data-tauri-drag-region ile olur) ve kedi
+  // tutulduğunda kalp çıkarır.
+  addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    core.invoke("show_menu");
+  });
+  addEventListener("mousedown", (e) => {
+    if (e.button !== 0) return;
+    petUntil = performance.now() + 1100;
+    for (let i = 0; i < 3; i++) setTimeout(spawnHeart, i * 150);
+  });
   core.invoke("get_settings").then(applySettings);
 
   // Güncelleme denetimi: GitHub'daki son sürümün etiketi Rust tarafına
@@ -1103,7 +1121,8 @@ if (window.__TAURI__) {
 } else {
   // Tarayıcı önizlemesi: index.html doğrudan açıldığında sayfanın kendi
   // klavye/mouse olaylarıyla aynı yükü üretir (Rust tarafı olmadan deneme).
-  // Adres satırı seçenekleri: ?skin= &desk= &acc= &lang= &sound=1
+  // Adres satırı seçenekleri: ?skin= &gender=female &desk= &acc= &lang= &sound=1
+  //   &bg=fdf0e0 (sayfa zemini),
   //   &date=2026-12-25 &hour=2 (tarih/saat),
   //   &act=groom|yawn|tailchase|stretch|knock|snack|grump|message|frenzy,
   //   &idle=60 (şu kadar saniyedir boşta), &typing=8 (saniyede tuş), &tired, &gag
@@ -1115,6 +1134,7 @@ if (window.__TAURI__) {
   }
   applySettings({
     skin: params.get("skin") ?? "scottish",
+    gender: params.get("gender") ?? "male",
     desk: params.get("desk") ?? "wood",
     accessory: params.get("acc") ?? "none",
     lang: params.get("lang") ?? "tr",
@@ -1151,7 +1171,7 @@ if (window.__TAURI__) {
   });
   addEventListener("mousedown", () => { sim.mouseDown = true; sim.device = "mouse"; push(); });
   addEventListener("mouseup", () => { sim.mouseDown = false; push(); });
-  document.body.style.background = "#dfe6ee";
+  document.body.style.background = "#" + (params.get("bg") ?? "dfe6ee");
 
   const now = performance.now();
   if (params.has("gag")) {

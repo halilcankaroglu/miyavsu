@@ -1,6 +1,6 @@
 # Miyavsu
 
-> A free desktop cat that copies you as you type and use the mouse. Free for Windows 10 and 11. Current version: 0.3.2.
+> A free desktop cat that copies you as you type and use the mouse. Free for Windows 10 and 11. Current version: 0.4.0.
 
 Miyavsu is a free desktop cat for Windows. It sits in the corner of your screen, taps the keyboard when you type and reaches for the mouse when you do. Leave it alone and it keeps itself busy.
 
@@ -10,7 +10,7 @@ Miyavsu is a free desktop cat for Windows. It sits in the corner of your screen,
 - Source code: https://github.com/halilcankaroglu/miyavsu
 - License: PolyForm Noncommercial 1.0.0 (https://github.com/halilcankaroglu/miyavsu/blob/main/LICENSE)
 - Developer: Halil Çankaroğlu (halilcnk@gmail.com)
-- Last updated: 2026-11-30
+- Last updated: 2026-12-01
 
 ## What it does
 
@@ -52,10 +52,10 @@ No. To animate the cat it only uses the fact that a key on the left or right hal
 The app is not code-signed yet, so Windows may show "Windows protected your PC" the first time you run it. Click "More info" and then "Run anyway" to continue.
 
 ### Does it get in the way while I work?
-The cat lets clicks pass through to the window underneath, so it never blocks your work. It hides when a game or video goes full screen, and you can shrink it, move it or hide it from the menu.
+The cat takes up a small spot, and the empty space around it lets clicks pass through to the window underneath. It hides when a game or video goes full screen. You can drag it somewhere else, or shrink or hide it from its right-click menu.
 
 ### Where are the settings?
-All settings are in the menu of the cat icon in the system tray (next to the clock): cat, size, desk, accessory, sound, language and starting with Windows.
+Right-click the cat, or use the cat icon in the system tray (next to the clock). The menu has the cat, boy or girl, size, desk, accessory, sound, language and starting with Windows.
 
 ### Is it open source?
 The source code is public on GitHub under the PolyForm Noncommercial 1.0.0 license: personal and non-commercial use is allowed, and commercial use requires contacting the developer.

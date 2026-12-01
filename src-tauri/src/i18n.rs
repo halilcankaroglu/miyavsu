@@ -40,6 +40,8 @@ impl Lang {
             "skin:scottish" => ("Behlül (Beyaz Scottish)", "Behlül (White Scottish)"),
             "skin:tabby" => ("Odin (Sarı Tekir)", "Odin (Orange Tabby)"),
             "skin:british" => ("Ares (Gri British)", "Ares (Grey British)"),
+            "gender:male" => ("Erkek", "Boy"),
+            "gender:female" => ("Kız", "Girl"),
             "menu.size" => ("Boyut", "Size"),
             "size:small" => ("Küçük", "Small"),
             "size:medium" => ("Orta", "Medium"),
@@ -54,6 +56,9 @@ impl Lang {
             "acc:bowtie" => ("Papyon", "Bow tie"),
             "acc:glasses" => ("Gözlük", "Glasses"),
             "acc:headphones" => ("Kulaklık", "Headphones"),
+            "acc:braids" => ("İki örgü", "Twin braids"),
+            "acc:sidebraid" => ("Yan örgü", "Side braid"),
+            "acc:cap" => ("Ters şapka", "Backwards cap"),
             // Dil menüsü, dili bilmeyen biri de bulabilsin diye iki dilde yazılır.
             "menu.language" => ("Dil / Language", "Dil / Language"),
             "lang:auto" => ("Sistem dili", "System language"),

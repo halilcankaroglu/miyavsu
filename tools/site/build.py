@@ -75,25 +75,25 @@ PAGES = {
         "also": "Hızlı yazınca kulaklarını yatırıp ter döker, uzun süre yazınca yorulur, gece yarısından "
         "sonra uykulu bakar. Başka bir uygulama tam ekrana geçince kendiliğinden gizlenir.",
         "looks_title": "Üç kedi, dört masa",
-        "looks_intro": "Kedini, masasını ve aksesuarını sistem tepsisindeki menüden seçersin.",
+        "looks_intro": "Kedini, masasını ve aksesuarını kediye sağ tıklayınca açılan menüden seçersin.",
         "looks": [
-            ("Kediler", "Behlül (beyaz Scottish), Odin (sarı tekir) ve Ares (gri British)."),
+            ("Kediler", "Behlül (beyaz Scottish), Odin (sarı tekir) ve Ares (gri British). Her biri erkek ya da kirpikli kız olabilir."),
             ("Masalar", "Ahşap, açık renk, renkli klavyeli oyuncu masası ve pastel."),
-            ("Aksesuarlar", "Papyon, gözlük, kulaklık; yılbaşında bere, yazın güneş gözlüğü."),
-            ("Boyut", "Küçük, orta ya da büyük; istediğin köşeye taşınır ve yerini hatırlar."),
+            ("Aksesuarlar", "Papyon, gözlük, kulaklık; kızlara iki örgü ya da yan örgü, erkeklere ters şapka. Kışın bere, yazın güneş gözlüğü."),
+            ("Boyut", "Küçük, orta ya da büyük; sürükleyip istediğin yere koyarsın, yerini hatırlar."),
         ],
         "shots": [
-            ("tema-gozluk", "Gözlüklü sarı tekir kedi Odin, açık renk masada"),
+            ("tema-sapka", "Ters beyzbol şapkalı sarı tekir kedi Odin, açık renk masada"),
             ("tema-oyuncu", "Kulaklıklı gri British kedi Ares, renkli klavyeli oyuncu masasında"),
-            ("tema-papyon", "Mavi papyonlu beyaz Scottish kedi Behlül, pastel masada"),
-            ("tema-bere", "Yılbaşı beresi takmış sarı tekir kedi Odin"),
+            ("tema-orgu", "Kirpikli, iki sarı örgülü beyaz Scottish kız kedi, pastel masada"),
+            ("tema-bere", "Kış beresi takmış sarı tekir kedi Odin"),
         ],
         "steps_title": "Nasıl kurulur",
         "steps": [
             ("İndir", "GitHub'daki son sürüm sayfasından kurulum dosyasını (setup.exe) indir."),
             ("Çalıştır", "Windows \"kişisel bilgisayarınızı korudu\" derse \"Ek bilgi\"ye, sonra "
              "\"Yine de çalıştır\"a tıkla. Uygulama henüz imzalı olmadığı için bu uyarı çıkar."),
-            ("Ayarla", "Kedi sağ alt köşede belirir. Bütün ayarlar saatin yanındaki kedi simgesinin menüsündedir."),
+            ("Ayarla", "Kedi sağ alt köşede belirir. Ayarlar için kediye sağ tıkla ya da saatin yanındaki kedi simgesini kullan."),
         ],
         "privacy_title": "Gizlilik",
         "privacy_lede": "Klavyeni izleyen bir uygulamaya güvenmek için ne yaptığını bilmen gerekir. "
@@ -124,12 +124,13 @@ PAGES = {
              "kişisel bilgisayarınızı korudu\" uyarısını gösterebilir. \"Ek bilgi\"ye, ardından \"Yine "
              "de çalıştır\"a tıklayarak devam edebilirsin."),
             ("Çalışırken rahatsız eder mi?",
-             "Kedi tıklamaları altındaki pencereye geçirir, yani işine engel olmaz. Tam ekran oyun ya "
-             "da video açıldığında gizlenir; menüden küçültülebilir, taşınabilir ya da geçici olarak "
-             "gizlenebilir."),
+             "Kedi küçük bir yer kaplar; çevresindeki boş alan tıklamaları altındaki pencereye geçirir. "
+             "Tam ekran oyun ya da video açıldığında gizlenir. Sürükleyerek başka bir yere "
+             "taşıyabilir, sağ tık menüsünden küçültebilir ya da geçici olarak gizleyebilirsin."),
             ("Ayarlar nerede?",
-             "Bütün ayarlar sistem tepsisindeki (saatin yanındaki) kedi simgesinin menüsündedir: kedi, "
-             "boyut, masa, aksesuar, ses, dil ve Windows başlangıcında açılma."),
+             "Kediye sağ tıkla ya da sistem tepsisindeki (saatin yanındaki) kedi simgesini kullan. "
+             "Menüde kedi, cinsiyet, boyut, masa, aksesuar, ses, dil ve Windows başlangıcında açılma "
+             "seçenekleri vardır."),
             ("Kaynak kodu açık mı?",
              "Evet. Kaynak kod GitHub'da herkese açıktır ve PolyForm Noncommercial 1.0.0 lisansıyla "
              "yayınlanır: kişisel ve ticari olmayan kullanım serbesttir, ticari kullanım için "
@@ -186,26 +187,26 @@ PAGES = {
         "also": "Type fast and its ears go back and it sweats; type for a long time and it gets tired; "
         "after midnight it looks sleepy. It hides on its own when another app goes full screen.",
         "looks_title": "Three cats, four desks",
-        "looks_intro": "Pick the cat, its desk and an accessory from the menu in the system tray.",
+        "looks_intro": "Right-click the cat to pick its look, desk and accessory.",
         "looks": [
-            ("Cats", "Behlül (white Scottish), Odin (orange tabby) and Ares (grey British)."),
+            ("Cats", "Behlül (white Scottish), Odin (orange tabby) and Ares (grey British). Each can be a boy or a girl with eyelashes."),
             ("Desks", "Wood, light, a gamer desk with a rainbow keyboard, and pastel."),
-            ("Accessories", "Bow tie, glasses, headphones; a beanie at New Year, sunglasses in summer."),
-            ("Size", "Small, medium or large; move it to any corner and it remembers the spot."),
+            ("Accessories", "Bow tie, glasses, headphones; twin braids or a side braid for girls, a backwards cap for boys. A beanie in winter, sunglasses in summer."),
+            ("Size", "Small, medium or large; drag it anywhere and it remembers the spot."),
         ],
         "shots": [
-            ("tema-gozluk", "Odin the orange tabby wearing glasses at a light desk"),
+            ("tema-sapka", "Odin the orange tabby wearing a backwards baseball cap at a light desk"),
             ("tema-oyuncu", "Ares the grey British cat with headphones at a gamer desk with a rainbow keyboard"),
-            ("tema-papyon", "Behlül the white Scottish cat with a blue bow tie at a pastel desk"),
-            ("tema-bere", "Odin the orange tabby wearing a New Year beanie"),
+            ("tema-orgu", "A white Scottish girl cat with eyelashes and twin blonde braids at a pastel desk"),
+            ("tema-bere", "Odin the orange tabby wearing a winter beanie"),
         ],
         "steps_title": "How to install",
         "steps": [
             ("Download", "Get the installer (setup.exe) from the latest release page on GitHub."),
             ("Run it", "If Windows says it \"protected your PC\", click \"More info\" and then \"Run "
              "anyway\". The warning appears because the app is not code-signed yet."),
-            ("Set it up", "The cat appears in the bottom-right corner. All settings live in the cat icon "
-             "next to the clock."),
+            ("Set it up", "The cat appears in the bottom-right corner. Right-click it for settings, or use "
+             "the cat icon next to the clock."),
         ],
         "privacy_title": "Privacy",
         "privacy_lede": "To trust an app that watches your keyboard, you need to know what it does. "
@@ -235,12 +236,12 @@ PAGES = {
              "The app is not code-signed yet, so Windows may show \"Windows protected your PC\" the first "
              "time you run it. Click \"More info\" and then \"Run anyway\" to continue."),
             ("Does it get in the way while I work?",
-             "The cat lets clicks pass through to the window underneath, so it never blocks your work. "
-             "It hides when a game or video goes full screen, and you can shrink it, move it or hide it "
-             "from the menu."),
+             "The cat takes up a small spot, and the empty space around it lets clicks pass through to "
+             "the window underneath. It hides when a game or video goes full screen. You can drag it "
+             "somewhere else, or shrink or hide it from its right-click menu."),
             ("Where are the settings?",
-             "All settings are in the menu of the cat icon in the system tray (next to the clock): cat, "
-             "size, desk, accessory, sound, language and starting with Windows."),
+             "Right-click the cat, or use the cat icon in the system tray (next to the clock). The menu "
+             "has the cat, boy or girl, size, desk, accessory, sound, language and starting with Windows."),
             ("Is it open source?",
              "The source code is public on GitHub under the PolyForm Noncommercial 1.0.0 license: "
              "personal and non-commercial use is allowed, and commercial use requires contacting the "

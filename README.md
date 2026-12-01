@@ -52,24 +52,26 @@ Ayrıca: hızlı yazınca kulaklarını yatırıp ter döker, uzun süre yazınc
 
 <table>
   <tr>
-    <td align="center"><img src="docs/img/tema-gozluk.png" width="200" alt=""><br>Odin, açık masa, gözlük</td>
+    <td align="center"><img src="docs/img/tema-sapka.png" width="200" alt=""><br>Odin, açık masa, ters şapka</td>
     <td align="center"><img src="docs/img/tema-oyuncu.png" width="200" alt=""><br>Ares, oyuncu masası, kulaklık</td>
-    <td align="center"><img src="docs/img/tema-papyon.png" width="200" alt=""><br>Behlül, pastel masa, papyon</td>
-    <td align="center"><img src="docs/img/tema-bere.png" width="200" alt=""><br>Yılbaşı döneminde bere</td>
+    <td align="center"><img src="docs/img/tema-orgu.png" width="200" alt=""><br>Kız kedi, iki örgü, pastel masa</td>
+    <td align="center"><img src="docs/img/tema-bere.png" width="200" alt=""><br>Kışın bere</td>
   </tr>
 </table>
 
-- **Üç kedi:** Behlül (Beyaz Scottish), Odin (Sarı Tekir), Ares (Gri British)
+- **Üç kedi:** Behlül (Beyaz Scottish), Odin (Sarı Tekir), Ares (Gri British); her biri erkek ya da kirpikli kız olabilir
 - **Dört masa:** ahşap, açık, oyuncu (renkli klavye), pastel
-- **Aksesuarlar:** papyon, gözlük, kulaklık; mevsimlik sürprizler (yılbaşında bere, yazın güneş gözlüğü)
+- **Aksesuarlar:** papyon, gözlük, kulaklık; kızlara iki örgü ve yan örgü, erkeklere ters beyzbol şapkası; mevsimlik sürprizler (15 Kasım - 15 Ocak arası bere, temmuz ve ağustosta güneş gözlüğü)
 - **Üç boyut:** küçük, orta, büyük
 
 ## Kullanım
 
-Kedi tıklamaları alttaki uygulamaya geçirir, yani işine engel olmaz. Bütün ayarlar sistem tepsisindeki kedi simgesinin menüsünde:
+Ayarlar için **kediye sağ tıkla**; aynı menü sistem tepsisindeki kedi simgesinde de var. Kediyi taşımak için üstüne basıp sürükle; konumunu hatırlar. Kedinin çevresindeki boş alan tıklamaları alttaki uygulamaya geçirir, yani işine engel olmaz.
 
-- **Kedi, Boyut, Masa, Aksesuar:** görünüm seçenekleri
-- **Kediyi taşı:** işaretliyken kediyi sürükleyerek istediğin yere koy; konumu hatırlar
+Menüde:
+
+- **Kedi, Boyut, Masa, Aksesuar:** görünüm seçenekleri (Kedi altında erkek/kız seçimi)
+- **Kediyi taşı:** işaretliyken pencerenin tamamından tutup sürükleyebilirsin
 - **Kediyi gizle:** geçici olarak gizler
 - **Ayarlar:** tam ekranda gizle, mola hatırlatması, ses, güncelleme denetimi, Windows başlangıcında aç, dil (sistem dili, Türkçe, English)
 - En üstteki satır günün sayacını gösterir: kaç tuş, kaç tık, mouse ile kaç metre
@@ -118,7 +120,7 @@ Platform notları:
 ### Yeni sürüm yayınlama
 
 1. `src-tauri/Cargo.toml` ve `src-tauri/tauri.conf.json` içindeki sürüm numarasını artır.
-2. Etiketi gönder: `git tag v0.3.2 && git push origin v0.3.2`
+2. Etiketi gönder: `git tag v0.4.0 && git push origin v0.4.0`
 3. GitHub Actions derlemeyi bitirince sürüm kendiliğinden yayınlanır.
 
 ## Geliştirici

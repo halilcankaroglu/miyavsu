@@ -10,13 +10,42 @@ use tauri::{AppHandle, Manager};
 pub const SKINS: [&str; 3] = ["scottish", "tabby", "british"];
 pub const SIZES: [&str; 3] = ["small", "medium", "large"];
 pub const DESKS: [&str; 4] = ["wood", "light", "gamer", "pastel"];
-pub const ACCESSORIES: [&str; 4] = ["none", "bowtie", "glasses", "headphones"];
+pub const GENDERS: [&str; 2] = ["male", "female"];
+pub const ACCESSORIES: [&str; 7] = [
+    "none",
+    "bowtie",
+    "glasses",
+    "headphones",
+    "braids",
+    "sidebraid",
+    "cap",
+];
+
+/// Aksesuar bu cinsiyette seçilebilir mi? Örgüler yalnızca kızlarda, ters
+/// şapka yalnızca erkeklerde vardır; diğerleri ikisinde de.
+pub fn accessory_allowed(gender: &str, accessory: &str) -> bool {
+    match accessory {
+        "braids" | "sidebraid" => gender == "female",
+        "cap" => gender == "male",
+        _ => true,
+    }
+}
+
+/// Verilen cinsiyette seçilebilen aksesuarlar, menüdeki sırayla.
+pub fn accessories_for(gender: &str) -> Vec<&'static str> {
+    ACCESSORIES
+        .into_iter()
+        .filter(|accessory| accessory_allowed(gender, accessory))
+        .collect()
+}
 pub const LANGUAGES: [&str; 3] = ["auto", "tr", "en"];
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
     pub skin: String,
+    /// "female" ise kedi kirpikli çizilir.
+    pub gender: String,
     pub size: String,
     pub desk: String,
     pub accessory: String,
@@ -37,6 +66,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             skin: "scottish".into(),
+            gender: "male".into(),
             size: "medium".into(),
             desk: "wood".into(),
             accessory: "none".into(),
@@ -72,13 +102,18 @@ impl Settings {
         if !SKINS.contains(&self.skin.as_str()) {
             self.skin = defaults.skin;
         }
+        if !GENDERS.contains(&self.gender.as_str()) {
+            self.gender = defaults.gender;
+        }
         if !SIZES.contains(&self.size.as_str()) {
             self.size = defaults.size;
         }
         if !DESKS.contains(&self.desk.as_str()) {
             self.desk = defaults.desk;
         }
-        if !ACCESSORIES.contains(&self.accessory.as_str()) {
+        if !ACCESSORIES.contains(&self.accessory.as_str())
+            || !accessory_allowed(&self.gender, &self.accessory)
+        {
             self.accessory = defaults.accessory;
         }
         if !LANGUAGES.contains(&self.language.as_str()) {

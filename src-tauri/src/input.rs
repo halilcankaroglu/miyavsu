@@ -156,6 +156,12 @@ fn run(app: AppHandle) {
             }
         }
 
+        // --- İmleç kedinin üstünde mi (kedi o zaman tıklanabilir olur) ---
+        let hover = over_cat(next.cx, next.cy);
+        if shared.hover.swap(hover, Ordering::Relaxed) != hover {
+            refresh_visibility(&app);
+        }
+
         if next != state {
             state = next;
             // Pencere henüz hazır değilse ya da kapanıyorsa hata yok sayılır.
@@ -183,6 +189,10 @@ fn run(app: AppHandle) {
                 }
                 stats.summary(lang)
             };
+            // Sürüklenerek taşınan kedinin yeni konumunu diske yaz.
+            if shared.position_dirty.swap(false, Ordering::Relaxed) {
+                shared.settings.lock().unwrap().save(&app);
+            }
             if text != stats_text {
                 if let Some(stats_item) = tray_items(&shared, |items| items.stats.clone()) {
                     let _ = stats_item.set_text(&text);
@@ -191,6 +201,22 @@ fn run(app: AppHandle) {
             }
         }
     }
+}
+
+/// İmleç kedinin gövdesinin üstünde mi?
+///
+/// `cx`, `cy`: imlecin pencereye göre 0..1 konumu. Bölge, 320x240'lık sahnede
+/// kedinin kafası (elips) ile gövdesidir (dikdörtgen); masa, klavye ve
+/// pencerenin boş köşeleri dışarıda kalır ki oralardaki tıklamalar alttaki
+/// pencereye geçmeye devam etsin. (Ölçüler ui/cat.js içindeki HEAD ile uyumlu.)
+fn over_cat(cx: Option<f64>, cy: Option<f64>) -> bool {
+    let (Some(cx), Some(cy)) = (cx, cy) else {
+        return false;
+    };
+    let (x, y) = (cx * 320.0, cy * 240.0);
+    let in_head = ((x - 134.0) / 80.0).powi(2) + ((y - 90.0) / 62.0).powi(2) < 1.0;
+    let in_body = (62.0..=206.0).contains(&x) && (120.0..=168.0).contains(&y);
+    in_head || in_body
 }
 
 /// Başka bir uygulama tam ekranda mı (oyun, video, sunum)?
